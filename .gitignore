@@ -55,4 +55,6 @@ app.*.map.json
 /f3_punto*.bat
 /f2b_punto*.bat
 /f2c_punto*.bat
+/f4_punto*.bat
+/mensaje_commit.txt
 /mensaje_commit.txt

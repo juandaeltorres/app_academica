@@ -7,8 +7,10 @@ import '../dominio/evaluacion.dart';
 import '../dominio/horario.dart';
 import '../dominio/materia.dart';
 import '../dominio/perfil.dart';
+import '../dominio/recordatorio.dart';
 import '../dominio/redondeo.dart';
 import '../dominio/semestre.dart';
+import '../dominio/tarea_evento.dart';
 
 // Lo genera `dart run build_runner build`. No se edita a mano.
 part 'base_datos.g.dart';
@@ -74,6 +76,13 @@ class Evaluaciones extends Table {
   IntColumn get nota => integer().nullable()();
   DateTimeColumn get fecha => dateTime().nullable()();
   IntColumn get notaSupuesta => integer().nullable()();
+
+  /// Minutos desde medianoche; null = sin hora (esquema 5).
+  IntColumn get hora => integer().nullable()();
+
+  /// Modo de avisos (esquema 5). Solo lo cambia `fijarModoAvisos`.
+  TextColumn get avisos => textEnum<ModoAvisos>()
+      .withDefault(const Constant('global'))();
 }
 
 /// Una clase semanal de una materia. Se borra sola si se borra la materia.
@@ -89,20 +98,80 @@ class BloquesHorario extends Table {
   TextColumn get salon => text().withDefault(const Constant(''))();
 }
 
-@DriftDatabase(
-    tables: [Perfiles, Semestres, Materias, Evaluaciones, BloquesHorario])
+/// Tarea, entrega, quiz u otro evento propio. La materia es opcional;
+/// si se borra la materia, se borran sus tareas.
+@DataClassName('TareaFila')
+class TareasEventos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get materiaId => integer()
+      .nullable()
+      .references(Materias, #id, onDelete: KeyAction.cascade)();
+  TextColumn get titulo => text()();
+  TextColumn get descripcion => text().withDefault(const Constant(''))();
+
+  /// Solo el día.
+  DateTimeColumn get fecha => dateTime()();
+
+  /// Minutos desde medianoche; null = sin hora.
+  IntColumn get hora => integer().nullable()();
+  TextColumn get tipo => textEnum<TipoTarea>()();
+  TextColumn get estado => textEnum<EstadoTarea>()();
+
+  /// Solo lo cambia `fijarModoAvisos`.
+  TextColumn get avisos => textEnum<ModoAvisos>()
+      .withDefault(const Constant('global'))();
+}
+
+/// Recordatorios globales (sin tarea ni evaluación) y propios de un evento
+/// (con una de las dos). Los propios se borran con su evento.
+@DataClassName('RecordatorioFila')
+class Recordatorios extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get tareaId => integer()
+      .nullable()
+      .references(TareasEventos, #id, onDelete: KeyAction.cascade)();
+  IntColumn get evaluacionId => integer()
+      .nullable()
+      .references(Evaluaciones, #id, onDelete: KeyAction.cascade)();
+  TextColumn get clase => textEnum<ClaseRecordatorio>()();
+
+  /// Minutos antes o días antes, según la clase.
+  IntColumn get cantidad => integer()();
+
+  /// Minutos desde medianoche; solo en "días antes, a una hora".
+  IntColumn get hora => integer().nullable()();
+
+  /// Un recordatorio no puede ser de una tarea y de una evaluación a la vez.
+  @override
+  List<String> get customConstraints =>
+      ['CHECK (tarea_id IS NULL OR evaluacion_id IS NULL)'];
+}
+
+@DriftDatabase(tables: [
+  Perfiles,
+  Semestres,
+  Materias,
+  Evaluaciones,
+  BloquesHorario,
+  TareasEventos,
+  Recordatorios,
+])
 class BaseDatos extends _$BaseDatos {
   BaseDatos([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'app_academica'));
 
   /// 1: perfil y escala. 2: semestres y materias. 3: evaluaciones.
-  /// 4: bloques de horario.
+  /// 4: bloques de horario. 5: tareas, recordatorios, y hora y modo de
+  /// avisos en las evaluaciones.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
+        onCreate: (m) async {
+          await m.createAll();
+          await _insertarRecordatoriosPorDefecto();
+        },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(semestres);
@@ -113,6 +182,17 @@ class BaseDatos extends _$BaseDatos {
           }
           if (from < 4) {
             await m.createTable(bloquesHorario);
+          }
+          if (from < 5) {
+            // Si venía de antes del 3, createTable(evaluaciones) ya la creó
+            // con las columnas nuevas; agregarlas otra vez daría error.
+            if (from >= 3) {
+              await m.addColumn(evaluaciones, evaluaciones.hora);
+              await m.addColumn(evaluaciones, evaluaciones.avisos);
+            }
+            await m.createTable(tareasEventos);
+            await m.createTable(recordatorios);
+            await _insertarRecordatoriosPorDefecto();
           }
         },
         beforeOpen: (details) async {
@@ -292,6 +372,8 @@ class BaseDatos extends _$BaseDatos {
         nota: f.nota,
         fecha: f.fecha,
         notaSupuesta: f.notaSupuesta,
+        hora: f.hora,
+        avisos: f.avisos,
       );
 
   /// Todas las evaluaciones de una materia (primer nivel y sub-evaluaciones),
@@ -303,7 +385,16 @@ class BaseDatos extends _$BaseDatos {
     return consulta.watch().map((filas) => filas.map(_aEvaluacion).toList());
   }
 
-  /// Crea o actualiza. Devuelve el id de la evaluación.
+  /// Todas las evaluaciones de todas las materias (para la Agenda; el
+  /// filtro por estado de la materia lo hacen las funciones de agenda).
+  Stream<List<Evaluacion>> observarTodasLasEvaluaciones() {
+    final consulta = select(evaluaciones)
+      ..orderBy([(t) => OrderingTerm.asc(t.id)]);
+    return consulta.watch().map((filas) => filas.map(_aEvaluacion).toList());
+  }
+
+  /// Crea o actualiza. No toca el modo de avisos (ver [fijarModoAvisos]).
+  /// Sin fecha, la hora se guarda vacía. Devuelve el id de la evaluación.
   Future<int> guardarEvaluacion(Evaluacion e) async {
     final datos = EvaluacionesCompanion(
       materiaId: Value(e.materiaId),
@@ -313,6 +404,7 @@ class BaseDatos extends _$BaseDatos {
       nota: Value(e.nota),
       fecha: Value(e.fecha),
       notaSupuesta: Value(e.notaSupuesta),
+      hora: Value(e.fecha == null ? null : e.hora),
     );
     final id = e.id;
     if (id == null) return into(evaluaciones).insert(datos);
@@ -435,6 +527,257 @@ class BaseDatos extends _$BaseDatos {
         await guardarBloque(b);
       }
       return id;
+    });
+  }
+
+  // ---------------------------------------------------------------- Tareas
+
+  static TareaEvento _aTarea(TareaFila f) => TareaEvento(
+        id: f.id,
+        materiaId: f.materiaId,
+        titulo: f.titulo,
+        descripcion: f.descripcion,
+        fecha: f.fecha,
+        hora: f.hora,
+        tipo: f.tipo,
+        estado: f.estado,
+        avisos: f.avisos,
+      );
+
+  /// Todas las tareas, por fecha y hora. El filtro de materias canceladas
+  /// o cerradas (D-014) lo hacen las funciones de agenda.
+  Stream<List<TareaEvento>> observarTareas() {
+    final consulta = select(tareasEventos)
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.fecha),
+        (t) => OrderingTerm.asc(t.hora),
+      ]);
+    return consulta.watch().map((filas) => filas.map(_aTarea).toList());
+  }
+
+  /// Crea o actualiza. No toca el modo de avisos (ver [fijarModoAvisos]);
+  /// una tarea nueva empieza con la configuración global.
+  /// Devuelve el id de la tarea.
+  Future<int> guardarTarea(TareaEvento t) async {
+    final datos = TareasEventosCompanion(
+      materiaId: Value(t.materiaId),
+      titulo: Value(t.titulo.trim()),
+      descripcion: Value(t.descripcion.trim()),
+      fecha: Value(soloDia(t.fecha)),
+      hora: Value(t.hora),
+      tipo: Value(t.tipo),
+      estado: Value(t.estado),
+    );
+    final id = t.id;
+    if (id == null) return into(tareasEventos).insert(datos);
+    await (update(tareasEventos)..where((f) => f.id.equals(id))).write(datos);
+    return id;
+  }
+
+  /// Solo cambia el estado (pendiente / hecha).
+  Future<void> marcarTarea(int id, EstadoTarea estado) async {
+    await (update(tareasEventos)..where((t) => t.id.equals(id)))
+        .write(TareasEventosCompanion(estado: Value(estado)));
+  }
+
+  /// Borra la tarea; sus recordatorios propios se borran en cascada.
+  Future<void> eliminarTarea(int id) async {
+    await (delete(tareasEventos)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ---------------------------------------------------------- Recordatorios
+
+  static Recordatorio _aRecordatorio(RecordatorioFila f) => Recordatorio(
+        id: f.id,
+        tareaId: f.tareaId,
+        evaluacionId: f.evaluacionId,
+        clase: f.clase,
+        cantidad: f.cantidad,
+        hora: f.hora,
+      );
+
+  static RecordatoriosCompanion _datosRecordatorio(Recordatorio r) =>
+      RecordatoriosCompanion(
+        tareaId: Value(r.tareaId),
+        evaluacionId: Value(r.evaluacionId),
+        clase: Value(r.clase),
+        cantidad: Value(r.cantidad),
+        hora: Value(
+          r.clase == ClaseRecordatorio.diasAntesALaHora ? r.hora : null,
+        ),
+      );
+
+  /// Los recordatorios de un dueño: los globales si no se da ningún id.
+  static Expression<bool> _deDueno(
+    $RecordatoriosTable t, {
+    int? tareaId,
+    int? evaluacionId,
+  }) {
+    if (tareaId != null) return t.tareaId.equals(tareaId);
+    if (evaluacionId != null) return t.evaluacionId.equals(evaluacionId);
+    return t.tareaId.isNull() & t.evaluacionId.isNull();
+  }
+
+  SimpleSelectStatement<$RecordatoriosTable, RecordatorioFila> _consulta({
+    int? tareaId,
+    int? evaluacionId,
+  }) {
+    return select(recordatorios)
+      ..where(
+        (t) => _deDueno(t, tareaId: tareaId, evaluacionId: evaluacionId),
+      )
+      ..orderBy([(t) => OrderingTerm.asc(t.id)]);
+  }
+
+  Future<void> _insertarRecordatoriosPorDefecto() async {
+    await batch((b) {
+      b.insertAll(recordatorios, [
+        for (final r in recordatoriosPorDefecto) _datosRecordatorio(r),
+      ]);
+    });
+  }
+
+  /// Todos: globales y propios (para planificar los avisos).
+  Stream<List<Recordatorio>> observarTodosLosRecordatorios() {
+    final consulta = select(recordatorios)
+      ..orderBy([(t) => OrderingTerm.asc(t.id)]);
+    return consulta
+        .watch()
+        .map((filas) => filas.map(_aRecordatorio).toList());
+  }
+
+  /// Los de Configuración.
+  Stream<List<Recordatorio>> observarRecordatoriosGlobales() => _consulta()
+      .watch()
+      .map((filas) => filas.map(_aRecordatorio).toList());
+
+  /// Los propios de una tarea.
+  Stream<List<Recordatorio>> observarRecordatoriosDeTarea(int tareaId) =>
+      _consulta(tareaId: tareaId)
+          .watch()
+          .map((filas) => filas.map(_aRecordatorio).toList());
+
+  /// Los propios de una evaluación.
+  Stream<List<Recordatorio>> observarRecordatoriosDeEvaluacion(
+    int evaluacionId,
+  ) =>
+      _consulta(evaluacionId: evaluacionId)
+          .watch()
+          .map((filas) => filas.map(_aRecordatorio).toList());
+
+  /// Crea o actualiza. Rechaza uno inválido o uno nuevo que pase del
+  /// máximo de su lista. Devuelve el id del recordatorio.
+  Future<int> guardarRecordatorio(Recordatorio r) {
+    if (!r.esValido) {
+      throw ArgumentError.value(r.validar(), 'r', 'Recordatorio inválido');
+    }
+    if (r.tareaId != null && r.evaluacionId != null) {
+      throw ArgumentError('Un recordatorio no puede tener tarea y evaluación.');
+    }
+    return transaction(() async {
+      final datos = _datosRecordatorio(r);
+      final id = r.id;
+      if (id != null) {
+        await (update(recordatorios)..where((t) => t.id.equals(id)))
+            .write(datos);
+        return id;
+      }
+      final hermanos =
+          await _consulta(tareaId: r.tareaId, evaluacionId: r.evaluacionId)
+              .get();
+      if (!puedeAgregarRecordatorio(hermanos.length)) {
+        throw StateError('Máximo $maxRecordatorios recordatorios.');
+      }
+      return into(recordatorios).insert(datos);
+    });
+  }
+
+  Future<void> eliminarRecordatorio(int id) async {
+    await (delete(recordatorios)..where((t) => t.id.equals(id))).go();
+  }
+
+  /// Lo que guarda la sección "Avisos" de un formulario: fija el modo de la
+  /// tarea o evaluación (se da uno de los dos ids) y deja sus recordatorios
+  /// propios exactamente como [propios] (en "Global" o "Sin avisos" quedan
+  /// sin propios). Todo o nada.
+  Future<void> guardarAvisosDe(
+    ModoAvisos modo,
+    List<Recordatorio> propios, {
+    int? tareaId,
+    int? evaluacionId,
+  }) {
+    if ((tareaId == null) == (evaluacionId == null)) {
+      throw ArgumentError('Da el id de una tarea o de una evaluación.');
+    }
+    if (modo == ModoAvisos.propios) {
+      if (propios.length > maxRecordatorios) {
+        throw StateError('Máximo $maxRecordatorios recordatorios.');
+      }
+      for (final r in propios) {
+        if (!r.esValido) {
+          throw ArgumentError.value(r.validar(), 'propios',
+              'Recordatorio inválido');
+        }
+      }
+    }
+    return transaction(() async {
+      if (tareaId != null) {
+        await (update(tareasEventos)..where((t) => t.id.equals(tareaId)))
+            .write(TareasEventosCompanion(avisos: Value(modo)));
+      } else {
+        await (update(evaluaciones)..where((t) => t.id.equals(evaluacionId!)))
+            .write(EvaluacionesCompanion(avisos: Value(modo)));
+      }
+      await (delete(recordatorios)
+            ..where((t) =>
+                _deDueno(t, tareaId: tareaId, evaluacionId: evaluacionId)))
+          .go();
+      if (modo != ModoAvisos.propios) return;
+      // En el orden de la lista: el orden de los ids es el de los avisos.
+      for (final r in propios) {
+        final copia =
+            r.copiaPara(tareaId: tareaId, evaluacionId: evaluacionId);
+        await into(recordatorios).insert(_datosRecordatorio(copia));
+      }
+    });
+  }
+
+  /// Cambia el modo de avisos de una tarea o de una evaluación (se da uno
+  /// de los dos ids). Al pasar a "Propios" sin tener ninguno, copia los
+  /// globales; al salir de "Propios", borra los suyos. Todo o nada.
+  Future<void> fijarModoAvisos(
+    ModoAvisos modo, {
+    int? tareaId,
+    int? evaluacionId,
+  }) {
+    if ((tareaId == null) == (evaluacionId == null)) {
+      throw ArgumentError('Da el id de una tarea o de una evaluación.');
+    }
+    return transaction(() async {
+      if (tareaId != null) {
+        await (update(tareasEventos)..where((t) => t.id.equals(tareaId)))
+            .write(TareasEventosCompanion(avisos: Value(modo)));
+      } else {
+        await (update(evaluaciones)..where((t) => t.id.equals(evaluacionId!)))
+            .write(EvaluacionesCompanion(avisos: Value(modo)));
+      }
+
+      if (modo != ModoAvisos.propios) {
+        await (delete(recordatorios)
+              ..where((t) => _deDueno(t,
+                  tareaId: tareaId, evaluacionId: evaluacionId)))
+            .go();
+        return;
+      }
+      final propios =
+          await _consulta(tareaId: tareaId, evaluacionId: evaluacionId).get();
+      if (propios.isNotEmpty) return;
+      final globales = await _consulta().get();
+      for (final g in globales) {
+        final copia = _aRecordatorio(g)
+            .copiaPara(tareaId: tareaId, evaluacionId: evaluacionId);
+        await into(recordatorios).insert(_datosRecordatorio(copia));
+      }
     });
   }
 }

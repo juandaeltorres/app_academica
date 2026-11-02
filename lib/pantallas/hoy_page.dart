@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../dominio/agenda.dart';
 import '../dominio/calculo_notas.dart';
 import '../dominio/formato_fecha.dart';
 import '../dominio/horario.dart';
 import '../dominio/materia.dart';
 import '../dominio/perfil.dart';
+import '../estado/agenda_provider.dart';
 import '../estado/horario_provider.dart';
+import '../estado/navegacion_provider.dart';
 import '../estado/providers.dart';
+import 'agenda_page.dart';
 import 'configuracion_page.dart';
 import 'horario_page.dart';
 import 'materia_detalle_page.dart';
@@ -15,9 +19,9 @@ import 'proyectar_notas_page.dart';
 import 'resultado_materia.dart';
 import 'widgets_materia.dart';
 
-/// Pantalla Hoy. Saludo, promedio acumulado, alertas y clases de hoy son
-/// reales; avance de carrera (Fase 5) y pendientes (Fase 4) siguen con
-/// datos fijos hasta sus fases.
+/// Pantalla Hoy. Saludo, promedio acumulado, alertas, clases de hoy y
+/// pendientes de los próximos 7 días son reales; el avance de carrera
+/// sigue con datos fijos hasta la Fase 5.
 class HoyPage extends ConsumerWidget {
   const HoyPage({super.key});
 
@@ -93,22 +97,9 @@ class HoyPage extends ConsumerWidget {
         const SizedBox(height: 8),
         const _ClasesDeHoy(),
         const SizedBox(height: 20),
-        Text('Pendientes', style: tema.textTheme.titleMedium),
+        Text('Próximos 7 días', style: tema.textTheme.titleMedium),
         const SizedBox(height: 8),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.radio_button_unchecked),
-            title: Text('Entrega taller de Física'),
-            subtitle: Text('Mañana · Física Mecánica'),
-          ),
-        ),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.radio_button_unchecked),
-            title: Text('Parcial de Cálculo Integral'),
-            subtitle: Text('Viernes · Cálculo Integral'),
-          ),
-        ),
+        const _Pendientes(),
       ],
     );
   }
@@ -278,6 +269,118 @@ class _ClasesDeHoy extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Cuántas filas de pendientes se muestran en Hoy.
+const _maxPendientesHoy = 5;
+
+/// Lo pendiente de hoy y los 6 días siguientes (tareas y evaluaciones con
+/// fecha), con un resumen de atrasadas y de notas sin registrar arriba.
+/// Se actualiza sola al cambiar de día con [relojProvider].
+class _Pendientes extends ConsumerWidget {
+  const _Pendientes();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tema = Theme.of(context);
+    final ahora = switch (ref.watch(relojProvider)) {
+      AsyncData(:final value) => value,
+      _ => DateTime.now(),
+    };
+    final items = switch (ref.watch(agendaProvider)) {
+      AsyncData(:final value) => value,
+      _ => null,
+    };
+    if (items == null) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    void irAgenda() {
+      ref.read(vistaAgendaProvider.notifier).elegir(VistaAgenda.lista);
+      ref.read(destinoProvider.notifier).ir(Destino.agenda);
+    }
+
+    final lista = agruparLista(items, ahora);
+    final proximos = proximosDias(items, ahora);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (lista.atrasadas.isNotEmpty)
+          _LineaResumen(
+            icono: Icons.warning_amber_rounded,
+            color: colorAtrasado,
+            texto: textoAtrasadas(lista.atrasadas.length),
+            onTap: irAgenda,
+          ),
+        if (lista.sinNota.isNotEmpty)
+          _LineaResumen(
+            icono: Icons.pending_actions,
+            color: colorSinNota,
+            texto: textoSinNota(lista.sinNota.length),
+            onTap: irAgenda,
+          ),
+        if (proximos.isEmpty)
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.task_alt),
+              title: Text('Nada pendiente en los próximos 7 días'),
+            ),
+          ),
+        for (final i in proximos.take(_maxPendientesHoy))
+          ItemAgendaTile(item: i, fechaCorta: true),
+        if (proximos.length > _maxPendientesHoy)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: irAgenda,
+              child: Text('Ver todo en la Agenda (${proximos.length})'),
+            ),
+          ),
+        if (proximos.isNotEmpty && proximos.length <= _maxPendientesHoy)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: irAgenda,
+              child: Text('Abrir la Agenda',
+                  style: TextStyle(color: tema.colorScheme.primary)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Una línea de aviso que lleva a la Agenda (atrasadas, notas sin
+/// registrar). Con ícono y texto, no solo color (D-012).
+class _LineaResumen extends StatelessWidget {
+  const _LineaResumen({
+    required this.icono,
+    required this.color,
+    required this.texto,
+    required this.onTap,
+  });
+
+  final IconData icono;
+  final Color color;
+  final String texto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        dense: true,
+        leading: Icon(icono, color: color),
+        title: Text(texto, style: TextStyle(color: color)),
+        trailing: Icon(Icons.chevron_right, color: color),
+        onTap: onTap,
+      ),
     );
   }
 }

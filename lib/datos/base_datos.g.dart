@@ -1645,6 +1645,25 @@ class $EvaluacionesTable extends Evaluaciones
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _horaMeta = const VerificationMeta('hora');
+  @override
+  late final GeneratedColumn<int> hora = GeneratedColumn<int>(
+    'hora',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ModoAvisos, String> avisos =
+      GeneratedColumn<String>(
+        'avisos',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('global'),
+      ).withConverter<ModoAvisos>($EvaluacionesTable.$converteravisos);
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1655,6 +1674,8 @@ class $EvaluacionesTable extends Evaluaciones
     nota,
     fecha,
     notaSupuesta,
+    hora,
+    avisos,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1720,6 +1741,12 @@ class $EvaluacionesTable extends Evaluaciones
         ),
       );
     }
+    if (data.containsKey('hora')) {
+      context.handle(
+        _horaMeta,
+        hora.isAcceptableOrUnknown(data['hora']!, _horaMeta),
+      );
+    }
     return context;
   }
 
@@ -1761,6 +1788,16 @@ class $EvaluacionesTable extends Evaluaciones
         DriftSqlType.int,
         data['${effectivePrefix}nota_supuesta'],
       ),
+      hora: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hora'],
+      ),
+      avisos: $EvaluacionesTable.$converteravisos.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}avisos'],
+        )!,
+      ),
     );
   }
 
@@ -1768,6 +1805,9 @@ class $EvaluacionesTable extends Evaluaciones
   $EvaluacionesTable createAlias(String alias) {
     return $EvaluacionesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<ModoAvisos, String, String> $converteravisos =
+      const EnumNameConverter<ModoAvisos>(ModoAvisos.values);
 }
 
 class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
@@ -1785,6 +1825,12 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
   final int? nota;
   final DateTime? fecha;
   final int? notaSupuesta;
+
+  /// Minutos desde medianoche; null = sin hora (esquema 5).
+  final int? hora;
+
+  /// Modo de avisos (esquema 5). Solo lo cambia `fijarModoAvisos`.
+  final ModoAvisos avisos;
   const EvaluacionFila({
     required this.id,
     required this.materiaId,
@@ -1794,6 +1840,8 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
     this.nota,
     this.fecha,
     this.notaSupuesta,
+    this.hora,
+    required this.avisos,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1816,6 +1864,14 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
     if (!nullToAbsent || notaSupuesta != null) {
       map['nota_supuesta'] = Variable<int>(notaSupuesta);
     }
+    if (!nullToAbsent || hora != null) {
+      map['hora'] = Variable<int>(hora);
+    }
+    {
+      map['avisos'] = Variable<String>(
+        $EvaluacionesTable.$converteravisos.toSql(avisos),
+      );
+    }
     return map;
   }
 
@@ -1837,6 +1893,8 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
       notaSupuesta: notaSupuesta == null && nullToAbsent
           ? const Value.absent()
           : Value(notaSupuesta),
+      hora: hora == null && nullToAbsent ? const Value.absent() : Value(hora),
+      avisos: Value(avisos),
     );
   }
 
@@ -1854,6 +1912,10 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
       nota: serializer.fromJson<int?>(json['nota']),
       fecha: serializer.fromJson<DateTime?>(json['fecha']),
       notaSupuesta: serializer.fromJson<int?>(json['notaSupuesta']),
+      hora: serializer.fromJson<int?>(json['hora']),
+      avisos: $EvaluacionesTable.$converteravisos.fromJson(
+        serializer.fromJson<String>(json['avisos']),
+      ),
     );
   }
   @override
@@ -1868,6 +1930,10 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
       'nota': serializer.toJson<int?>(nota),
       'fecha': serializer.toJson<DateTime?>(fecha),
       'notaSupuesta': serializer.toJson<int?>(notaSupuesta),
+      'hora': serializer.toJson<int?>(hora),
+      'avisos': serializer.toJson<String>(
+        $EvaluacionesTable.$converteravisos.toJson(avisos),
+      ),
     };
   }
 
@@ -1880,6 +1946,8 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
     Value<int?> nota = const Value.absent(),
     Value<DateTime?> fecha = const Value.absent(),
     Value<int?> notaSupuesta = const Value.absent(),
+    Value<int?> hora = const Value.absent(),
+    ModoAvisos? avisos,
   }) => EvaluacionFila(
     id: id ?? this.id,
     materiaId: materiaId ?? this.materiaId,
@@ -1889,6 +1957,8 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
     nota: nota.present ? nota.value : this.nota,
     fecha: fecha.present ? fecha.value : this.fecha,
     notaSupuesta: notaSupuesta.present ? notaSupuesta.value : this.notaSupuesta,
+    hora: hora.present ? hora.value : this.hora,
+    avisos: avisos ?? this.avisos,
   );
   EvaluacionFila copyWithCompanion(EvaluacionesCompanion data) {
     return EvaluacionFila(
@@ -1904,6 +1974,8 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
       notaSupuesta: data.notaSupuesta.present
           ? data.notaSupuesta.value
           : this.notaSupuesta,
+      hora: data.hora.present ? data.hora.value : this.hora,
+      avisos: data.avisos.present ? data.avisos.value : this.avisos,
     );
   }
 
@@ -1917,7 +1989,9 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
           ..write('porcentaje: $porcentaje, ')
           ..write('nota: $nota, ')
           ..write('fecha: $fecha, ')
-          ..write('notaSupuesta: $notaSupuesta')
+          ..write('notaSupuesta: $notaSupuesta, ')
+          ..write('hora: $hora, ')
+          ..write('avisos: $avisos')
           ..write(')'))
         .toString();
   }
@@ -1932,6 +2006,8 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
     nota,
     fecha,
     notaSupuesta,
+    hora,
+    avisos,
   );
   @override
   bool operator ==(Object other) =>
@@ -1944,7 +2020,9 @@ class EvaluacionFila extends DataClass implements Insertable<EvaluacionFila> {
           other.porcentaje == this.porcentaje &&
           other.nota == this.nota &&
           other.fecha == this.fecha &&
-          other.notaSupuesta == this.notaSupuesta);
+          other.notaSupuesta == this.notaSupuesta &&
+          other.hora == this.hora &&
+          other.avisos == this.avisos);
 }
 
 class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
@@ -1956,6 +2034,8 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
   final Value<int?> nota;
   final Value<DateTime?> fecha;
   final Value<int?> notaSupuesta;
+  final Value<int?> hora;
+  final Value<ModoAvisos> avisos;
   const EvaluacionesCompanion({
     this.id = const Value.absent(),
     this.materiaId = const Value.absent(),
@@ -1965,6 +2045,8 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
     this.nota = const Value.absent(),
     this.fecha = const Value.absent(),
     this.notaSupuesta = const Value.absent(),
+    this.hora = const Value.absent(),
+    this.avisos = const Value.absent(),
   });
   EvaluacionesCompanion.insert({
     this.id = const Value.absent(),
@@ -1975,6 +2057,8 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
     this.nota = const Value.absent(),
     this.fecha = const Value.absent(),
     this.notaSupuesta = const Value.absent(),
+    this.hora = const Value.absent(),
+    this.avisos = const Value.absent(),
   }) : materiaId = Value(materiaId),
        nombre = Value(nombre);
   static Insertable<EvaluacionFila> custom({
@@ -1986,6 +2070,8 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
     Expression<int>? nota,
     Expression<DateTime>? fecha,
     Expression<int>? notaSupuesta,
+    Expression<int>? hora,
+    Expression<String>? avisos,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1996,6 +2082,8 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
       if (nota != null) 'nota': nota,
       if (fecha != null) 'fecha': fecha,
       if (notaSupuesta != null) 'nota_supuesta': notaSupuesta,
+      if (hora != null) 'hora': hora,
+      if (avisos != null) 'avisos': avisos,
     });
   }
 
@@ -2008,6 +2096,8 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
     Value<int?>? nota,
     Value<DateTime?>? fecha,
     Value<int?>? notaSupuesta,
+    Value<int?>? hora,
+    Value<ModoAvisos>? avisos,
   }) {
     return EvaluacionesCompanion(
       id: id ?? this.id,
@@ -2018,6 +2108,8 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
       nota: nota ?? this.nota,
       fecha: fecha ?? this.fecha,
       notaSupuesta: notaSupuesta ?? this.notaSupuesta,
+      hora: hora ?? this.hora,
+      avisos: avisos ?? this.avisos,
     );
   }
 
@@ -2048,6 +2140,14 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
     if (notaSupuesta.present) {
       map['nota_supuesta'] = Variable<int>(notaSupuesta.value);
     }
+    if (hora.present) {
+      map['hora'] = Variable<int>(hora.value);
+    }
+    if (avisos.present) {
+      map['avisos'] = Variable<String>(
+        $EvaluacionesTable.$converteravisos.toSql(avisos.value),
+      );
+    }
     return map;
   }
 
@@ -2061,7 +2161,9 @@ class EvaluacionesCompanion extends UpdateCompanion<EvaluacionFila> {
           ..write('porcentaje: $porcentaje, ')
           ..write('nota: $nota, ')
           ..write('fecha: $fecha, ')
-          ..write('notaSupuesta: $notaSupuesta')
+          ..write('notaSupuesta: $notaSupuesta, ')
+          ..write('hora: $hora, ')
+          ..write('avisos: $avisos')
           ..write(')'))
         .toString();
   }
@@ -2459,6 +2561,995 @@ class BloquesHorarioCompanion extends UpdateCompanion<BloqueFila> {
   }
 }
 
+class $TareasEventosTable extends TareasEventos
+    with TableInfo<$TareasEventosTable, TareaFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TareasEventosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _materiaIdMeta = const VerificationMeta(
+    'materiaId',
+  );
+  @override
+  late final GeneratedColumn<int> materiaId = GeneratedColumn<int>(
+    'materia_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES materias (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tituloMeta = const VerificationMeta('titulo');
+  @override
+  late final GeneratedColumn<String> titulo = GeneratedColumn<String>(
+    'titulo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descripcionMeta = const VerificationMeta(
+    'descripcion',
+  );
+  @override
+  late final GeneratedColumn<String> descripcion = GeneratedColumn<String>(
+    'descripcion',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
+  @override
+  late final GeneratedColumn<DateTime> fecha = GeneratedColumn<DateTime>(
+    'fecha',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _horaMeta = const VerificationMeta('hora');
+  @override
+  late final GeneratedColumn<int> hora = GeneratedColumn<int>(
+    'hora',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TipoTarea, String> tipo =
+      GeneratedColumn<String>(
+        'tipo',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TipoTarea>($TareasEventosTable.$convertertipo);
+  @override
+  late final GeneratedColumnWithTypeConverter<EstadoTarea, String> estado =
+      GeneratedColumn<String>(
+        'estado',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<EstadoTarea>($TareasEventosTable.$converterestado);
+  @override
+  late final GeneratedColumnWithTypeConverter<ModoAvisos, String> avisos =
+      GeneratedColumn<String>(
+        'avisos',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('global'),
+      ).withConverter<ModoAvisos>($TareasEventosTable.$converteravisos);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    materiaId,
+    titulo,
+    descripcion,
+    fecha,
+    hora,
+    tipo,
+    estado,
+    avisos,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tareas_eventos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TareaFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('materia_id')) {
+      context.handle(
+        _materiaIdMeta,
+        materiaId.isAcceptableOrUnknown(data['materia_id']!, _materiaIdMeta),
+      );
+    }
+    if (data.containsKey('titulo')) {
+      context.handle(
+        _tituloMeta,
+        titulo.isAcceptableOrUnknown(data['titulo']!, _tituloMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tituloMeta);
+    }
+    if (data.containsKey('descripcion')) {
+      context.handle(
+        _descripcionMeta,
+        descripcion.isAcceptableOrUnknown(
+          data['descripcion']!,
+          _descripcionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fecha')) {
+      context.handle(
+        _fechaMeta,
+        fecha.isAcceptableOrUnknown(data['fecha']!, _fechaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fechaMeta);
+    }
+    if (data.containsKey('hora')) {
+      context.handle(
+        _horaMeta,
+        hora.isAcceptableOrUnknown(data['hora']!, _horaMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TareaFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TareaFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      materiaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}materia_id'],
+      ),
+      titulo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titulo'],
+      )!,
+      descripcion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}descripcion'],
+      )!,
+      fecha: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fecha'],
+      )!,
+      hora: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hora'],
+      ),
+      tipo: $TareasEventosTable.$convertertipo.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tipo'],
+        )!,
+      ),
+      estado: $TareasEventosTable.$converterestado.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}estado'],
+        )!,
+      ),
+      avisos: $TareasEventosTable.$converteravisos.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}avisos'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $TareasEventosTable createAlias(String alias) {
+    return $TareasEventosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TipoTarea, String, String> $convertertipo =
+      const EnumNameConverter<TipoTarea>(TipoTarea.values);
+  static JsonTypeConverter2<EstadoTarea, String, String> $converterestado =
+      const EnumNameConverter<EstadoTarea>(EstadoTarea.values);
+  static JsonTypeConverter2<ModoAvisos, String, String> $converteravisos =
+      const EnumNameConverter<ModoAvisos>(ModoAvisos.values);
+}
+
+class TareaFila extends DataClass implements Insertable<TareaFila> {
+  final int id;
+  final int? materiaId;
+  final String titulo;
+  final String descripcion;
+
+  /// Solo el día.
+  final DateTime fecha;
+
+  /// Minutos desde medianoche; null = sin hora.
+  final int? hora;
+  final TipoTarea tipo;
+  final EstadoTarea estado;
+
+  /// Solo lo cambia `fijarModoAvisos`.
+  final ModoAvisos avisos;
+  const TareaFila({
+    required this.id,
+    this.materiaId,
+    required this.titulo,
+    required this.descripcion,
+    required this.fecha,
+    this.hora,
+    required this.tipo,
+    required this.estado,
+    required this.avisos,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || materiaId != null) {
+      map['materia_id'] = Variable<int>(materiaId);
+    }
+    map['titulo'] = Variable<String>(titulo);
+    map['descripcion'] = Variable<String>(descripcion);
+    map['fecha'] = Variable<DateTime>(fecha);
+    if (!nullToAbsent || hora != null) {
+      map['hora'] = Variable<int>(hora);
+    }
+    {
+      map['tipo'] = Variable<String>(
+        $TareasEventosTable.$convertertipo.toSql(tipo),
+      );
+    }
+    {
+      map['estado'] = Variable<String>(
+        $TareasEventosTable.$converterestado.toSql(estado),
+      );
+    }
+    {
+      map['avisos'] = Variable<String>(
+        $TareasEventosTable.$converteravisos.toSql(avisos),
+      );
+    }
+    return map;
+  }
+
+  TareasEventosCompanion toCompanion(bool nullToAbsent) {
+    return TareasEventosCompanion(
+      id: Value(id),
+      materiaId: materiaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(materiaId),
+      titulo: Value(titulo),
+      descripcion: Value(descripcion),
+      fecha: Value(fecha),
+      hora: hora == null && nullToAbsent ? const Value.absent() : Value(hora),
+      tipo: Value(tipo),
+      estado: Value(estado),
+      avisos: Value(avisos),
+    );
+  }
+
+  factory TareaFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TareaFila(
+      id: serializer.fromJson<int>(json['id']),
+      materiaId: serializer.fromJson<int?>(json['materiaId']),
+      titulo: serializer.fromJson<String>(json['titulo']),
+      descripcion: serializer.fromJson<String>(json['descripcion']),
+      fecha: serializer.fromJson<DateTime>(json['fecha']),
+      hora: serializer.fromJson<int?>(json['hora']),
+      tipo: $TareasEventosTable.$convertertipo.fromJson(
+        serializer.fromJson<String>(json['tipo']),
+      ),
+      estado: $TareasEventosTable.$converterestado.fromJson(
+        serializer.fromJson<String>(json['estado']),
+      ),
+      avisos: $TareasEventosTable.$converteravisos.fromJson(
+        serializer.fromJson<String>(json['avisos']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'materiaId': serializer.toJson<int?>(materiaId),
+      'titulo': serializer.toJson<String>(titulo),
+      'descripcion': serializer.toJson<String>(descripcion),
+      'fecha': serializer.toJson<DateTime>(fecha),
+      'hora': serializer.toJson<int?>(hora),
+      'tipo': serializer.toJson<String>(
+        $TareasEventosTable.$convertertipo.toJson(tipo),
+      ),
+      'estado': serializer.toJson<String>(
+        $TareasEventosTable.$converterestado.toJson(estado),
+      ),
+      'avisos': serializer.toJson<String>(
+        $TareasEventosTable.$converteravisos.toJson(avisos),
+      ),
+    };
+  }
+
+  TareaFila copyWith({
+    int? id,
+    Value<int?> materiaId = const Value.absent(),
+    String? titulo,
+    String? descripcion,
+    DateTime? fecha,
+    Value<int?> hora = const Value.absent(),
+    TipoTarea? tipo,
+    EstadoTarea? estado,
+    ModoAvisos? avisos,
+  }) => TareaFila(
+    id: id ?? this.id,
+    materiaId: materiaId.present ? materiaId.value : this.materiaId,
+    titulo: titulo ?? this.titulo,
+    descripcion: descripcion ?? this.descripcion,
+    fecha: fecha ?? this.fecha,
+    hora: hora.present ? hora.value : this.hora,
+    tipo: tipo ?? this.tipo,
+    estado: estado ?? this.estado,
+    avisos: avisos ?? this.avisos,
+  );
+  TareaFila copyWithCompanion(TareasEventosCompanion data) {
+    return TareaFila(
+      id: data.id.present ? data.id.value : this.id,
+      materiaId: data.materiaId.present ? data.materiaId.value : this.materiaId,
+      titulo: data.titulo.present ? data.titulo.value : this.titulo,
+      descripcion: data.descripcion.present
+          ? data.descripcion.value
+          : this.descripcion,
+      fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      hora: data.hora.present ? data.hora.value : this.hora,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      avisos: data.avisos.present ? data.avisos.value : this.avisos,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TareaFila(')
+          ..write('id: $id, ')
+          ..write('materiaId: $materiaId, ')
+          ..write('titulo: $titulo, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('fecha: $fecha, ')
+          ..write('hora: $hora, ')
+          ..write('tipo: $tipo, ')
+          ..write('estado: $estado, ')
+          ..write('avisos: $avisos')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    materiaId,
+    titulo,
+    descripcion,
+    fecha,
+    hora,
+    tipo,
+    estado,
+    avisos,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TareaFila &&
+          other.id == this.id &&
+          other.materiaId == this.materiaId &&
+          other.titulo == this.titulo &&
+          other.descripcion == this.descripcion &&
+          other.fecha == this.fecha &&
+          other.hora == this.hora &&
+          other.tipo == this.tipo &&
+          other.estado == this.estado &&
+          other.avisos == this.avisos);
+}
+
+class TareasEventosCompanion extends UpdateCompanion<TareaFila> {
+  final Value<int> id;
+  final Value<int?> materiaId;
+  final Value<String> titulo;
+  final Value<String> descripcion;
+  final Value<DateTime> fecha;
+  final Value<int?> hora;
+  final Value<TipoTarea> tipo;
+  final Value<EstadoTarea> estado;
+  final Value<ModoAvisos> avisos;
+  const TareasEventosCompanion({
+    this.id = const Value.absent(),
+    this.materiaId = const Value.absent(),
+    this.titulo = const Value.absent(),
+    this.descripcion = const Value.absent(),
+    this.fecha = const Value.absent(),
+    this.hora = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.avisos = const Value.absent(),
+  });
+  TareasEventosCompanion.insert({
+    this.id = const Value.absent(),
+    this.materiaId = const Value.absent(),
+    required String titulo,
+    this.descripcion = const Value.absent(),
+    required DateTime fecha,
+    this.hora = const Value.absent(),
+    required TipoTarea tipo,
+    required EstadoTarea estado,
+    this.avisos = const Value.absent(),
+  }) : titulo = Value(titulo),
+       fecha = Value(fecha),
+       tipo = Value(tipo),
+       estado = Value(estado);
+  static Insertable<TareaFila> custom({
+    Expression<int>? id,
+    Expression<int>? materiaId,
+    Expression<String>? titulo,
+    Expression<String>? descripcion,
+    Expression<DateTime>? fecha,
+    Expression<int>? hora,
+    Expression<String>? tipo,
+    Expression<String>? estado,
+    Expression<String>? avisos,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (materiaId != null) 'materia_id': materiaId,
+      if (titulo != null) 'titulo': titulo,
+      if (descripcion != null) 'descripcion': descripcion,
+      if (fecha != null) 'fecha': fecha,
+      if (hora != null) 'hora': hora,
+      if (tipo != null) 'tipo': tipo,
+      if (estado != null) 'estado': estado,
+      if (avisos != null) 'avisos': avisos,
+    });
+  }
+
+  TareasEventosCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? materiaId,
+    Value<String>? titulo,
+    Value<String>? descripcion,
+    Value<DateTime>? fecha,
+    Value<int?>? hora,
+    Value<TipoTarea>? tipo,
+    Value<EstadoTarea>? estado,
+    Value<ModoAvisos>? avisos,
+  }) {
+    return TareasEventosCompanion(
+      id: id ?? this.id,
+      materiaId: materiaId ?? this.materiaId,
+      titulo: titulo ?? this.titulo,
+      descripcion: descripcion ?? this.descripcion,
+      fecha: fecha ?? this.fecha,
+      hora: hora ?? this.hora,
+      tipo: tipo ?? this.tipo,
+      estado: estado ?? this.estado,
+      avisos: avisos ?? this.avisos,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (materiaId.present) {
+      map['materia_id'] = Variable<int>(materiaId.value);
+    }
+    if (titulo.present) {
+      map['titulo'] = Variable<String>(titulo.value);
+    }
+    if (descripcion.present) {
+      map['descripcion'] = Variable<String>(descripcion.value);
+    }
+    if (fecha.present) {
+      map['fecha'] = Variable<DateTime>(fecha.value);
+    }
+    if (hora.present) {
+      map['hora'] = Variable<int>(hora.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(
+        $TareasEventosTable.$convertertipo.toSql(tipo.value),
+      );
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(
+        $TareasEventosTable.$converterestado.toSql(estado.value),
+      );
+    }
+    if (avisos.present) {
+      map['avisos'] = Variable<String>(
+        $TareasEventosTable.$converteravisos.toSql(avisos.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TareasEventosCompanion(')
+          ..write('id: $id, ')
+          ..write('materiaId: $materiaId, ')
+          ..write('titulo: $titulo, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('fecha: $fecha, ')
+          ..write('hora: $hora, ')
+          ..write('tipo: $tipo, ')
+          ..write('estado: $estado, ')
+          ..write('avisos: $avisos')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecordatoriosTable extends Recordatorios
+    with TableInfo<$RecordatoriosTable, RecordatorioFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordatoriosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _tareaIdMeta = const VerificationMeta(
+    'tareaId',
+  );
+  @override
+  late final GeneratedColumn<int> tareaId = GeneratedColumn<int>(
+    'tarea_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tareas_eventos (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _evaluacionIdMeta = const VerificationMeta(
+    'evaluacionId',
+  );
+  @override
+  late final GeneratedColumn<int> evaluacionId = GeneratedColumn<int>(
+    'evaluacion_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES evaluaciones (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ClaseRecordatorio, String> clase =
+      GeneratedColumn<String>(
+        'clase',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ClaseRecordatorio>($RecordatoriosTable.$converterclase);
+  static const VerificationMeta _cantidadMeta = const VerificationMeta(
+    'cantidad',
+  );
+  @override
+  late final GeneratedColumn<int> cantidad = GeneratedColumn<int>(
+    'cantidad',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _horaMeta = const VerificationMeta('hora');
+  @override
+  late final GeneratedColumn<int> hora = GeneratedColumn<int>(
+    'hora',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    tareaId,
+    evaluacionId,
+    clase,
+    cantidad,
+    hora,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recordatorios';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordatorioFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('tarea_id')) {
+      context.handle(
+        _tareaIdMeta,
+        tareaId.isAcceptableOrUnknown(data['tarea_id']!, _tareaIdMeta),
+      );
+    }
+    if (data.containsKey('evaluacion_id')) {
+      context.handle(
+        _evaluacionIdMeta,
+        evaluacionId.isAcceptableOrUnknown(
+          data['evaluacion_id']!,
+          _evaluacionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cantidad')) {
+      context.handle(
+        _cantidadMeta,
+        cantidad.isAcceptableOrUnknown(data['cantidad']!, _cantidadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cantidadMeta);
+    }
+    if (data.containsKey('hora')) {
+      context.handle(
+        _horaMeta,
+        hora.isAcceptableOrUnknown(data['hora']!, _horaMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecordatorioFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordatorioFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      tareaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tarea_id'],
+      ),
+      evaluacionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}evaluacion_id'],
+      ),
+      clase: $RecordatoriosTable.$converterclase.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}clase'],
+        )!,
+      ),
+      cantidad: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cantidad'],
+      )!,
+      hora: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hora'],
+      ),
+    );
+  }
+
+  @override
+  $RecordatoriosTable createAlias(String alias) {
+    return $RecordatoriosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ClaseRecordatorio, String, String> $converterclase =
+      const EnumNameConverter<ClaseRecordatorio>(ClaseRecordatorio.values);
+}
+
+class RecordatorioFila extends DataClass
+    implements Insertable<RecordatorioFila> {
+  final int id;
+  final int? tareaId;
+  final int? evaluacionId;
+  final ClaseRecordatorio clase;
+
+  /// Minutos antes o días antes, según la clase.
+  final int cantidad;
+
+  /// Minutos desde medianoche; solo en "días antes, a una hora".
+  final int? hora;
+  const RecordatorioFila({
+    required this.id,
+    this.tareaId,
+    this.evaluacionId,
+    required this.clase,
+    required this.cantidad,
+    this.hora,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || tareaId != null) {
+      map['tarea_id'] = Variable<int>(tareaId);
+    }
+    if (!nullToAbsent || evaluacionId != null) {
+      map['evaluacion_id'] = Variable<int>(evaluacionId);
+    }
+    {
+      map['clase'] = Variable<String>(
+        $RecordatoriosTable.$converterclase.toSql(clase),
+      );
+    }
+    map['cantidad'] = Variable<int>(cantidad);
+    if (!nullToAbsent || hora != null) {
+      map['hora'] = Variable<int>(hora);
+    }
+    return map;
+  }
+
+  RecordatoriosCompanion toCompanion(bool nullToAbsent) {
+    return RecordatoriosCompanion(
+      id: Value(id),
+      tareaId: tareaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tareaId),
+      evaluacionId: evaluacionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(evaluacionId),
+      clase: Value(clase),
+      cantidad: Value(cantidad),
+      hora: hora == null && nullToAbsent ? const Value.absent() : Value(hora),
+    );
+  }
+
+  factory RecordatorioFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordatorioFila(
+      id: serializer.fromJson<int>(json['id']),
+      tareaId: serializer.fromJson<int?>(json['tareaId']),
+      evaluacionId: serializer.fromJson<int?>(json['evaluacionId']),
+      clase: $RecordatoriosTable.$converterclase.fromJson(
+        serializer.fromJson<String>(json['clase']),
+      ),
+      cantidad: serializer.fromJson<int>(json['cantidad']),
+      hora: serializer.fromJson<int?>(json['hora']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'tareaId': serializer.toJson<int?>(tareaId),
+      'evaluacionId': serializer.toJson<int?>(evaluacionId),
+      'clase': serializer.toJson<String>(
+        $RecordatoriosTable.$converterclase.toJson(clase),
+      ),
+      'cantidad': serializer.toJson<int>(cantidad),
+      'hora': serializer.toJson<int?>(hora),
+    };
+  }
+
+  RecordatorioFila copyWith({
+    int? id,
+    Value<int?> tareaId = const Value.absent(),
+    Value<int?> evaluacionId = const Value.absent(),
+    ClaseRecordatorio? clase,
+    int? cantidad,
+    Value<int?> hora = const Value.absent(),
+  }) => RecordatorioFila(
+    id: id ?? this.id,
+    tareaId: tareaId.present ? tareaId.value : this.tareaId,
+    evaluacionId: evaluacionId.present ? evaluacionId.value : this.evaluacionId,
+    clase: clase ?? this.clase,
+    cantidad: cantidad ?? this.cantidad,
+    hora: hora.present ? hora.value : this.hora,
+  );
+  RecordatorioFila copyWithCompanion(RecordatoriosCompanion data) {
+    return RecordatorioFila(
+      id: data.id.present ? data.id.value : this.id,
+      tareaId: data.tareaId.present ? data.tareaId.value : this.tareaId,
+      evaluacionId: data.evaluacionId.present
+          ? data.evaluacionId.value
+          : this.evaluacionId,
+      clase: data.clase.present ? data.clase.value : this.clase,
+      cantidad: data.cantidad.present ? data.cantidad.value : this.cantidad,
+      hora: data.hora.present ? data.hora.value : this.hora,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordatorioFila(')
+          ..write('id: $id, ')
+          ..write('tareaId: $tareaId, ')
+          ..write('evaluacionId: $evaluacionId, ')
+          ..write('clase: $clase, ')
+          ..write('cantidad: $cantidad, ')
+          ..write('hora: $hora')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, tareaId, evaluacionId, clase, cantidad, hora);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordatorioFila &&
+          other.id == this.id &&
+          other.tareaId == this.tareaId &&
+          other.evaluacionId == this.evaluacionId &&
+          other.clase == this.clase &&
+          other.cantidad == this.cantidad &&
+          other.hora == this.hora);
+}
+
+class RecordatoriosCompanion extends UpdateCompanion<RecordatorioFila> {
+  final Value<int> id;
+  final Value<int?> tareaId;
+  final Value<int?> evaluacionId;
+  final Value<ClaseRecordatorio> clase;
+  final Value<int> cantidad;
+  final Value<int?> hora;
+  const RecordatoriosCompanion({
+    this.id = const Value.absent(),
+    this.tareaId = const Value.absent(),
+    this.evaluacionId = const Value.absent(),
+    this.clase = const Value.absent(),
+    this.cantidad = const Value.absent(),
+    this.hora = const Value.absent(),
+  });
+  RecordatoriosCompanion.insert({
+    this.id = const Value.absent(),
+    this.tareaId = const Value.absent(),
+    this.evaluacionId = const Value.absent(),
+    required ClaseRecordatorio clase,
+    required int cantidad,
+    this.hora = const Value.absent(),
+  }) : clase = Value(clase),
+       cantidad = Value(cantidad);
+  static Insertable<RecordatorioFila> custom({
+    Expression<int>? id,
+    Expression<int>? tareaId,
+    Expression<int>? evaluacionId,
+    Expression<String>? clase,
+    Expression<int>? cantidad,
+    Expression<int>? hora,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tareaId != null) 'tarea_id': tareaId,
+      if (evaluacionId != null) 'evaluacion_id': evaluacionId,
+      if (clase != null) 'clase': clase,
+      if (cantidad != null) 'cantidad': cantidad,
+      if (hora != null) 'hora': hora,
+    });
+  }
+
+  RecordatoriosCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? tareaId,
+    Value<int?>? evaluacionId,
+    Value<ClaseRecordatorio>? clase,
+    Value<int>? cantidad,
+    Value<int?>? hora,
+  }) {
+    return RecordatoriosCompanion(
+      id: id ?? this.id,
+      tareaId: tareaId ?? this.tareaId,
+      evaluacionId: evaluacionId ?? this.evaluacionId,
+      clase: clase ?? this.clase,
+      cantidad: cantidad ?? this.cantidad,
+      hora: hora ?? this.hora,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (tareaId.present) {
+      map['tarea_id'] = Variable<int>(tareaId.value);
+    }
+    if (evaluacionId.present) {
+      map['evaluacion_id'] = Variable<int>(evaluacionId.value);
+    }
+    if (clase.present) {
+      map['clase'] = Variable<String>(
+        $RecordatoriosTable.$converterclase.toSql(clase.value),
+      );
+    }
+    if (cantidad.present) {
+      map['cantidad'] = Variable<int>(cantidad.value);
+    }
+    if (hora.present) {
+      map['hora'] = Variable<int>(hora.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordatoriosCompanion(')
+          ..write('id: $id, ')
+          ..write('tareaId: $tareaId, ')
+          ..write('evaluacionId: $evaluacionId, ')
+          ..write('clase: $clase, ')
+          ..write('cantidad: $cantidad, ')
+          ..write('hora: $hora')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$BaseDatos extends GeneratedDatabase {
   _$BaseDatos(QueryExecutor e) : super(e);
   $BaseDatosManager get managers => $BaseDatosManager(this);
@@ -2467,6 +3558,8 @@ abstract class _$BaseDatos extends GeneratedDatabase {
   late final $MateriasTable materias = $MateriasTable(this);
   late final $EvaluacionesTable evaluaciones = $EvaluacionesTable(this);
   late final $BloquesHorarioTable bloquesHorario = $BloquesHorarioTable(this);
+  late final $TareasEventosTable tareasEventos = $TareasEventosTable(this);
+  late final $RecordatoriosTable recordatorios = $RecordatoriosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2477,6 +3570,8 @@ abstract class _$BaseDatos extends GeneratedDatabase {
     materias,
     evaluaciones,
     bloquesHorario,
+    tareasEventos,
+    recordatorios,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2500,6 +3595,27 @@ abstract class _$BaseDatos extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('bloques_horario', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'materias',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('tareas_eventos', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tareas_eventos',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('recordatorios', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'evaluaciones',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('recordatorios', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3183,6 +4299,24 @@ final class $$MateriasTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$TareasEventosTable, List<TareaFila>>
+  _tareasEventosRefsTable(_$BaseDatos db) => MultiTypedResultKey.fromTable(
+    db.tareasEventos,
+    aliasName: 'materias__id__tareas_eventos__materia_id',
+  );
+
+  $$TareasEventosTableProcessedTableManager get tareasEventosRefs {
+    final manager = $$TareasEventosTableTableManager(
+      $_db,
+      $_db.tareasEventos,
+    ).filter((f) => f.materiaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tareasEventosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$MateriasTableFilterComposer
@@ -3299,6 +4433,31 @@ class $$MateriasTableFilterComposer
           }) => $$BloquesHorarioTableFilterComposer(
             $db: $db,
             $table: $db.bloquesHorario,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tareasEventosRefs(
+    Expression<bool> Function($$TareasEventosTableFilterComposer f) f,
+  ) {
+    final $$TareasEventosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tareasEventos,
+      getReferencedColumn: (t) => t.materiaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TareasEventosTableFilterComposer(
+            $db: $db,
+            $table: $db.tareasEventos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3489,6 +4648,31 @@ class $$MateriasTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> tareasEventosRefs<T extends Object>(
+    Expression<T> Function($$TareasEventosTableAnnotationComposer a) f,
+  ) {
+    final $$TareasEventosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tareasEventos,
+      getReferencedColumn: (t) => t.materiaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TareasEventosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tareasEventos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MateriasTableTableManager
@@ -3508,6 +4692,7 @@ class $$MateriasTableTableManager
             bool semestreId,
             bool evaluacionesRefs,
             bool bloquesHorarioRefs,
+            bool tareasEventosRefs,
           })
         > {
   $$MateriasTableTableManager(_$BaseDatos db, $MateriasTable table)
@@ -3578,12 +4763,14 @@ class $$MateriasTableTableManager
                 semestreId = false,
                 evaluacionesRefs = false,
                 bloquesHorarioRefs = false,
+                tareasEventosRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (evaluacionesRefs) db.evaluaciones,
                     if (bloquesHorarioRefs) db.bloquesHorario,
+                    if (tareasEventosRefs) db.tareasEventos,
                   ],
                   addJoins:
                       <
@@ -3657,6 +4844,26 @@ class $$MateriasTableTableManager
                           referencedColumn: 'materia_id',
                           typedResults: items,
                         ),
+                      if (tareasEventosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MateriaFila,
+                          $MateriasTable,
+                          TareaFila,
+                          $TareasEventosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MateriasTableReferences
+                              ._tareasEventosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MateriasTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tareasEventosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'materia_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3681,6 +4888,7 @@ typedef $$MateriasTableProcessedTableManager =
         bool semestreId,
         bool evaluacionesRefs,
         bool bloquesHorarioRefs,
+        bool tareasEventosRefs,
       })
     >;
 typedef $$EvaluacionesTableCreateCompanionBuilder =
@@ -3693,6 +4901,8 @@ typedef $$EvaluacionesTableCreateCompanionBuilder =
       Value<int?> nota,
       Value<DateTime?> fecha,
       Value<int?> notaSupuesta,
+      Value<int?> hora,
+      Value<ModoAvisos> avisos,
     });
 typedef $$EvaluacionesTableUpdateCompanionBuilder =
     EvaluacionesCompanion Function({
@@ -3704,6 +4914,8 @@ typedef $$EvaluacionesTableUpdateCompanionBuilder =
       Value<int?> nota,
       Value<DateTime?> fecha,
       Value<int?> notaSupuesta,
+      Value<int?> hora,
+      Value<ModoAvisos> avisos,
     });
 
 final class $$EvaluacionesTableReferences
@@ -3724,6 +4936,24 @@ final class $$EvaluacionesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$RecordatoriosTable, List<RecordatorioFila>>
+  _recordatoriosRefsTable(_$BaseDatos db) => MultiTypedResultKey.fromTable(
+    db.recordatorios,
+    aliasName: 'evaluaciones__id__recordatorios__evaluacion_id',
+  );
+
+  $$RecordatoriosTableProcessedTableManager get recordatoriosRefs {
+    final manager = $$RecordatoriosTableTableManager(
+      $_db,
+      $_db.recordatorios,
+    ).filter((f) => f.evaluacionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_recordatoriosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -3772,6 +5002,17 @@ class $$EvaluacionesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get hora => $composableBuilder(
+    column: $table.hora,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ModoAvisos, ModoAvisos, String> get avisos =>
+      $composableBuilder(
+        column: $table.avisos,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
   $$MateriasTableFilterComposer get materiaId {
     final $$MateriasTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -3793,6 +5034,31 @@ class $$EvaluacionesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> recordatoriosRefs(
+    Expression<bool> Function($$RecordatoriosTableFilterComposer f) f,
+  ) {
+    final $$RecordatoriosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recordatorios,
+      getReferencedColumn: (t) => t.evaluacionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecordatoriosTableFilterComposer(
+            $db: $db,
+            $table: $db.recordatorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -3837,6 +5103,16 @@ class $$EvaluacionesTableOrderingComposer
 
   ColumnOrderings<int> get notaSupuesta => $composableBuilder(
     column: $table.notaSupuesta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hora => $composableBuilder(
+    column: $table.hora,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avisos => $composableBuilder(
+    column: $table.avisos,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3898,6 +5174,12 @@ class $$EvaluacionesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get hora =>
+      $composableBuilder(column: $table.hora, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ModoAvisos, String> get avisos =>
+      $composableBuilder(column: $table.avisos, builder: (column) => column);
+
   $$MateriasTableAnnotationComposer get materiaId {
     final $$MateriasTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -3920,6 +5202,31 @@ class $$EvaluacionesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> recordatoriosRefs<T extends Object>(
+    Expression<T> Function($$RecordatoriosTableAnnotationComposer a) f,
+  ) {
+    final $$RecordatoriosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recordatorios,
+      getReferencedColumn: (t) => t.evaluacionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecordatoriosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recordatorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$EvaluacionesTableTableManager
@@ -3935,7 +5242,7 @@ class $$EvaluacionesTableTableManager
           $$EvaluacionesTableUpdateCompanionBuilder,
           (EvaluacionFila, $$EvaluacionesTableReferences),
           EvaluacionFila,
-          PrefetchHooks Function({bool materiaId})
+          PrefetchHooks Function({bool materiaId, bool recordatoriosRefs})
         > {
   $$EvaluacionesTableTableManager(_$BaseDatos db, $EvaluacionesTable table)
     : super(
@@ -3958,6 +5265,8 @@ class $$EvaluacionesTableTableManager
                 Value<int?> nota = const Value.absent(),
                 Value<DateTime?> fecha = const Value.absent(),
                 Value<int?> notaSupuesta = const Value.absent(),
+                Value<int?> hora = const Value.absent(),
+                Value<ModoAvisos> avisos = const Value.absent(),
               }) => EvaluacionesCompanion(
                 id: id,
                 materiaId: materiaId,
@@ -3967,6 +5276,8 @@ class $$EvaluacionesTableTableManager
                 nota: nota,
                 fecha: fecha,
                 notaSupuesta: notaSupuesta,
+                hora: hora,
+                avisos: avisos,
               ),
           createCompanionCallback:
               ({
@@ -3978,6 +5289,8 @@ class $$EvaluacionesTableTableManager
                 Value<int?> nota = const Value.absent(),
                 Value<DateTime?> fecha = const Value.absent(),
                 Value<int?> notaSupuesta = const Value.absent(),
+                Value<int?> hora = const Value.absent(),
+                Value<ModoAvisos> avisos = const Value.absent(),
               }) => EvaluacionesCompanion.insert(
                 id: id,
                 materiaId: materiaId,
@@ -3987,6 +5300,8 @@ class $$EvaluacionesTableTableManager
                 nota: nota,
                 fecha: fecha,
                 notaSupuesta: notaSupuesta,
+                hora: hora,
+                avisos: avisos,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3996,45 +5311,69 @@ class $$EvaluacionesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({materiaId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (materiaId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.materiaId,
-                        referencedTable: $$EvaluacionesTableReferences
-                            ._materiaIdTable(db),
-                        referencedColumn: $$EvaluacionesTableReferences
-                            ._materiaIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({materiaId = false, recordatoriosRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (recordatoriosRefs) db.recordatorios,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (materiaId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.materiaId,
+                            referencedTable: $$EvaluacionesTableReferences
+                                ._materiaIdTable(db),
+                            referencedColumn: $$EvaluacionesTableReferences
+                                ._materiaIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (recordatoriosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          EvaluacionFila,
+                          $EvaluacionesTable,
+                          RecordatorioFila,
+                          $RecordatoriosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EvaluacionesTableReferences
+                              ._recordatoriosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EvaluacionesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).recordatoriosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'evaluacion_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4051,7 +5390,7 @@ typedef $$EvaluacionesTableProcessedTableManager =
       $$EvaluacionesTableUpdateCompanionBuilder,
       (EvaluacionFila, $$EvaluacionesTableReferences),
       EvaluacionFila,
-      PrefetchHooks Function({bool materiaId})
+      PrefetchHooks Function({bool materiaId, bool recordatoriosRefs})
     >;
 typedef $$BloquesHorarioTableCreateCompanionBuilder =
     BloquesHorarioCompanion Function({
@@ -4385,6 +5724,910 @@ typedef $$BloquesHorarioTableProcessedTableManager =
       BloqueFila,
       PrefetchHooks Function({bool materiaId})
     >;
+typedef $$TareasEventosTableCreateCompanionBuilder =
+    TareasEventosCompanion Function({
+      Value<int> id,
+      Value<int?> materiaId,
+      required String titulo,
+      Value<String> descripcion,
+      required DateTime fecha,
+      Value<int?> hora,
+      required TipoTarea tipo,
+      required EstadoTarea estado,
+      Value<ModoAvisos> avisos,
+    });
+typedef $$TareasEventosTableUpdateCompanionBuilder =
+    TareasEventosCompanion Function({
+      Value<int> id,
+      Value<int?> materiaId,
+      Value<String> titulo,
+      Value<String> descripcion,
+      Value<DateTime> fecha,
+      Value<int?> hora,
+      Value<TipoTarea> tipo,
+      Value<EstadoTarea> estado,
+      Value<ModoAvisos> avisos,
+    });
+
+final class $$TareasEventosTableReferences
+    extends BaseReferences<_$BaseDatos, $TareasEventosTable, TareaFila> {
+  $$TareasEventosTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MateriasTable _materiaIdTable(_$BaseDatos db) =>
+      db.materias.createAlias('tareas_eventos__materia_id__materias__id');
+
+  $$MateriasTableProcessedTableManager? get materiaId {
+    final $_column = $_itemColumn<int>('materia_id');
+    if ($_column == null) return null;
+    final manager = $$MateriasTableTableManager(
+      $_db,
+      $_db.materias,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_materiaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$RecordatoriosTable, List<RecordatorioFila>>
+  _recordatoriosRefsTable(_$BaseDatos db) => MultiTypedResultKey.fromTable(
+    db.recordatorios,
+    aliasName: 'tareas_eventos__id__recordatorios__tarea_id',
+  );
+
+  $$RecordatoriosTableProcessedTableManager get recordatoriosRefs {
+    final manager = $$RecordatoriosTableTableManager(
+      $_db,
+      $_db.recordatorios,
+    ).filter((f) => f.tareaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_recordatoriosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TareasEventosTableFilterComposer
+    extends Composer<_$BaseDatos, $TareasEventosTable> {
+  $$TareasEventosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titulo => $composableBuilder(
+    column: $table.titulo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hora => $composableBuilder(
+    column: $table.hora,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TipoTarea, TipoTarea, String> get tipo =>
+      $composableBuilder(
+        column: $table.tipo,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<EstadoTarea, EstadoTarea, String> get estado =>
+      $composableBuilder(
+        column: $table.estado,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<ModoAvisos, ModoAvisos, String> get avisos =>
+      $composableBuilder(
+        column: $table.avisos,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$MateriasTableFilterComposer get materiaId {
+    final $$MateriasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.materiaId,
+      referencedTable: $db.materias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasTableFilterComposer(
+            $db: $db,
+            $table: $db.materias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> recordatoriosRefs(
+    Expression<bool> Function($$RecordatoriosTableFilterComposer f) f,
+  ) {
+    final $$RecordatoriosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recordatorios,
+      getReferencedColumn: (t) => t.tareaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecordatoriosTableFilterComposer(
+            $db: $db,
+            $table: $db.recordatorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TareasEventosTableOrderingComposer
+    extends Composer<_$BaseDatos, $TareasEventosTable> {
+  $$TareasEventosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titulo => $composableBuilder(
+    column: $table.titulo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hora => $composableBuilder(
+    column: $table.hora,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avisos => $composableBuilder(
+    column: $table.avisos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MateriasTableOrderingComposer get materiaId {
+    final $$MateriasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.materiaId,
+      referencedTable: $db.materias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasTableOrderingComposer(
+            $db: $db,
+            $table: $db.materias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TareasEventosTableAnnotationComposer
+    extends Composer<_$BaseDatos, $TareasEventosTable> {
+  $$TareasEventosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get titulo =>
+      $composableBuilder(column: $table.titulo, builder: (column) => column);
+
+  GeneratedColumn<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get fecha =>
+      $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumn<int> get hora =>
+      $composableBuilder(column: $table.hora, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TipoTarea, String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<EstadoTarea, String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ModoAvisos, String> get avisos =>
+      $composableBuilder(column: $table.avisos, builder: (column) => column);
+
+  $$MateriasTableAnnotationComposer get materiaId {
+    final $$MateriasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.materiaId,
+      referencedTable: $db.materias,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.materias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> recordatoriosRefs<T extends Object>(
+    Expression<T> Function($$RecordatoriosTableAnnotationComposer a) f,
+  ) {
+    final $$RecordatoriosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recordatorios,
+      getReferencedColumn: (t) => t.tareaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecordatoriosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recordatorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TareasEventosTableTableManager
+    extends
+        RootTableManager<
+          _$BaseDatos,
+          $TareasEventosTable,
+          TareaFila,
+          $$TareasEventosTableFilterComposer,
+          $$TareasEventosTableOrderingComposer,
+          $$TareasEventosTableAnnotationComposer,
+          $$TareasEventosTableCreateCompanionBuilder,
+          $$TareasEventosTableUpdateCompanionBuilder,
+          (TareaFila, $$TareasEventosTableReferences),
+          TareaFila,
+          PrefetchHooks Function({bool materiaId, bool recordatoriosRefs})
+        > {
+  $$TareasEventosTableTableManager(_$BaseDatos db, $TareasEventosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TareasEventosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TareasEventosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TareasEventosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> materiaId = const Value.absent(),
+                Value<String> titulo = const Value.absent(),
+                Value<String> descripcion = const Value.absent(),
+                Value<DateTime> fecha = const Value.absent(),
+                Value<int?> hora = const Value.absent(),
+                Value<TipoTarea> tipo = const Value.absent(),
+                Value<EstadoTarea> estado = const Value.absent(),
+                Value<ModoAvisos> avisos = const Value.absent(),
+              }) => TareasEventosCompanion(
+                id: id,
+                materiaId: materiaId,
+                titulo: titulo,
+                descripcion: descripcion,
+                fecha: fecha,
+                hora: hora,
+                tipo: tipo,
+                estado: estado,
+                avisos: avisos,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> materiaId = const Value.absent(),
+                required String titulo,
+                Value<String> descripcion = const Value.absent(),
+                required DateTime fecha,
+                Value<int?> hora = const Value.absent(),
+                required TipoTarea tipo,
+                required EstadoTarea estado,
+                Value<ModoAvisos> avisos = const Value.absent(),
+              }) => TareasEventosCompanion.insert(
+                id: id,
+                materiaId: materiaId,
+                titulo: titulo,
+                descripcion: descripcion,
+                fecha: fecha,
+                hora: hora,
+                tipo: tipo,
+                estado: estado,
+                avisos: avisos,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TareasEventosTable, TareaFila>(table),
+                  $$TareasEventosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({materiaId = false, recordatoriosRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (recordatoriosRefs) db.recordatorios,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (materiaId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.materiaId,
+                            referencedTable: $$TareasEventosTableReferences
+                                ._materiaIdTable(db),
+                            referencedColumn: $$TareasEventosTableReferences
+                                ._materiaIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (recordatoriosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TareaFila,
+                          $TareasEventosTable,
+                          RecordatorioFila,
+                          $RecordatoriosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TareasEventosTableReferences
+                              ._recordatoriosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TareasEventosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).recordatoriosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'tarea_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$TareasEventosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseDatos,
+      $TareasEventosTable,
+      TareaFila,
+      $$TareasEventosTableFilterComposer,
+      $$TareasEventosTableOrderingComposer,
+      $$TareasEventosTableAnnotationComposer,
+      $$TareasEventosTableCreateCompanionBuilder,
+      $$TareasEventosTableUpdateCompanionBuilder,
+      (TareaFila, $$TareasEventosTableReferences),
+      TareaFila,
+      PrefetchHooks Function({bool materiaId, bool recordatoriosRefs})
+    >;
+typedef $$RecordatoriosTableCreateCompanionBuilder =
+    RecordatoriosCompanion Function({
+      Value<int> id,
+      Value<int?> tareaId,
+      Value<int?> evaluacionId,
+      required ClaseRecordatorio clase,
+      required int cantidad,
+      Value<int?> hora,
+    });
+typedef $$RecordatoriosTableUpdateCompanionBuilder =
+    RecordatoriosCompanion Function({
+      Value<int> id,
+      Value<int?> tareaId,
+      Value<int?> evaluacionId,
+      Value<ClaseRecordatorio> clase,
+      Value<int> cantidad,
+      Value<int?> hora,
+    });
+
+final class $$RecordatoriosTableReferences
+    extends BaseReferences<_$BaseDatos, $RecordatoriosTable, RecordatorioFila> {
+  $$RecordatoriosTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TareasEventosTable _tareaIdTable(_$BaseDatos db) => db.tareasEventos
+      .createAlias('recordatorios__tarea_id__tareas_eventos__id');
+
+  $$TareasEventosTableProcessedTableManager? get tareaId {
+    final $_column = $_itemColumn<int>('tarea_id');
+    if ($_column == null) return null;
+    final manager = $$TareasEventosTableTableManager(
+      $_db,
+      $_db.tareasEventos,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tareaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EvaluacionesTable _evaluacionIdTable(_$BaseDatos db) => db
+      .evaluaciones
+      .createAlias('recordatorios__evaluacion_id__evaluaciones__id');
+
+  $$EvaluacionesTableProcessedTableManager? get evaluacionId {
+    final $_column = $_itemColumn<int>('evaluacion_id');
+    if ($_column == null) return null;
+    final manager = $$EvaluacionesTableTableManager(
+      $_db,
+      $_db.evaluaciones,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_evaluacionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RecordatoriosTableFilterComposer
+    extends Composer<_$BaseDatos, $RecordatoriosTable> {
+  $$RecordatoriosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ClaseRecordatorio, ClaseRecordatorio, String>
+  get clase => $composableBuilder(
+    column: $table.clase,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get cantidad => $composableBuilder(
+    column: $table.cantidad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hora => $composableBuilder(
+    column: $table.hora,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TareasEventosTableFilterComposer get tareaId {
+    final $$TareasEventosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tareaId,
+      referencedTable: $db.tareasEventos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TareasEventosTableFilterComposer(
+            $db: $db,
+            $table: $db.tareasEventos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EvaluacionesTableFilterComposer get evaluacionId {
+    final $$EvaluacionesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.evaluacionId,
+      referencedTable: $db.evaluaciones,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EvaluacionesTableFilterComposer(
+            $db: $db,
+            $table: $db.evaluaciones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecordatoriosTableOrderingComposer
+    extends Composer<_$BaseDatos, $RecordatoriosTable> {
+  $$RecordatoriosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clase => $composableBuilder(
+    column: $table.clase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cantidad => $composableBuilder(
+    column: $table.cantidad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hora => $composableBuilder(
+    column: $table.hora,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TareasEventosTableOrderingComposer get tareaId {
+    final $$TareasEventosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tareaId,
+      referencedTable: $db.tareasEventos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TareasEventosTableOrderingComposer(
+            $db: $db,
+            $table: $db.tareasEventos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EvaluacionesTableOrderingComposer get evaluacionId {
+    final $$EvaluacionesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.evaluacionId,
+      referencedTable: $db.evaluaciones,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EvaluacionesTableOrderingComposer(
+            $db: $db,
+            $table: $db.evaluaciones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecordatoriosTableAnnotationComposer
+    extends Composer<_$BaseDatos, $RecordatoriosTable> {
+  $$RecordatoriosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ClaseRecordatorio, String> get clase =>
+      $composableBuilder(column: $table.clase, builder: (column) => column);
+
+  GeneratedColumn<int> get cantidad =>
+      $composableBuilder(column: $table.cantidad, builder: (column) => column);
+
+  GeneratedColumn<int> get hora =>
+      $composableBuilder(column: $table.hora, builder: (column) => column);
+
+  $$TareasEventosTableAnnotationComposer get tareaId {
+    final $$TareasEventosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tareaId,
+      referencedTable: $db.tareasEventos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TareasEventosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tareasEventos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EvaluacionesTableAnnotationComposer get evaluacionId {
+    final $$EvaluacionesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.evaluacionId,
+      referencedTable: $db.evaluaciones,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EvaluacionesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.evaluaciones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecordatoriosTableTableManager
+    extends
+        RootTableManager<
+          _$BaseDatos,
+          $RecordatoriosTable,
+          RecordatorioFila,
+          $$RecordatoriosTableFilterComposer,
+          $$RecordatoriosTableOrderingComposer,
+          $$RecordatoriosTableAnnotationComposer,
+          $$RecordatoriosTableCreateCompanionBuilder,
+          $$RecordatoriosTableUpdateCompanionBuilder,
+          (RecordatorioFila, $$RecordatoriosTableReferences),
+          RecordatorioFila,
+          PrefetchHooks Function({bool tareaId, bool evaluacionId})
+        > {
+  $$RecordatoriosTableTableManager(_$BaseDatos db, $RecordatoriosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordatoriosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordatoriosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordatoriosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> tareaId = const Value.absent(),
+                Value<int?> evaluacionId = const Value.absent(),
+                Value<ClaseRecordatorio> clase = const Value.absent(),
+                Value<int> cantidad = const Value.absent(),
+                Value<int?> hora = const Value.absent(),
+              }) => RecordatoriosCompanion(
+                id: id,
+                tareaId: tareaId,
+                evaluacionId: evaluacionId,
+                clase: clase,
+                cantidad: cantidad,
+                hora: hora,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> tareaId = const Value.absent(),
+                Value<int?> evaluacionId = const Value.absent(),
+                required ClaseRecordatorio clase,
+                required int cantidad,
+                Value<int?> hora = const Value.absent(),
+              }) => RecordatoriosCompanion.insert(
+                id: id,
+                tareaId: tareaId,
+                evaluacionId: evaluacionId,
+                clase: clase,
+                cantidad: cantidad,
+                hora: hora,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecordatoriosTable, RecordatorioFila>(table),
+                  $$RecordatoriosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({tareaId = false, evaluacionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (tareaId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tareaId,
+                        referencedTable: $$RecordatoriosTableReferences
+                            ._tareaIdTable(db),
+                        referencedColumn: $$RecordatoriosTableReferences
+                            ._tareaIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (evaluacionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.evaluacionId,
+                        referencedTable: $$RecordatoriosTableReferences
+                            ._evaluacionIdTable(db),
+                        referencedColumn: $$RecordatoriosTableReferences
+                            ._evaluacionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RecordatoriosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseDatos,
+      $RecordatoriosTable,
+      RecordatorioFila,
+      $$RecordatoriosTableFilterComposer,
+      $$RecordatoriosTableOrderingComposer,
+      $$RecordatoriosTableAnnotationComposer,
+      $$RecordatoriosTableCreateCompanionBuilder,
+      $$RecordatoriosTableUpdateCompanionBuilder,
+      (RecordatorioFila, $$RecordatoriosTableReferences),
+      RecordatorioFila,
+      PrefetchHooks Function({bool tareaId, bool evaluacionId})
+    >;
 
 class $BaseDatosManager {
   final _$BaseDatos _db;
@@ -4399,4 +6642,8 @@ class $BaseDatosManager {
       $$EvaluacionesTableTableManager(_db, _db.evaluaciones);
   $$BloquesHorarioTableTableManager get bloquesHorario =>
       $$BloquesHorarioTableTableManager(_db, _db.bloquesHorario);
+  $$TareasEventosTableTableManager get tareasEventos =>
+      $$TareasEventosTableTableManager(_db, _db.tareasEventos);
+  $$RecordatoriosTableTableManager get recordatorios =>
+      $$RecordatoriosTableTableManager(_db, _db.recordatorios);
 }

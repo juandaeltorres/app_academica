@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../dominio/configuracion_escala.dart';
 import '../dominio/perfil.dart';
+import '../dominio/recordatorio.dart';
 import '../dominio/redondeo.dart';
+import '../estado/avisos_provider.dart';
 import '../estado/providers.dart';
+import 'recordatorio_dialogo.dart';
 
-/// Perfil y escala de notas. Se abre desde el ícono de ajustes de Hoy.
+/// Perfil, escala de notas y recordatorios. Se abre desde el ícono de
+/// ajustes de Hoy. Perfil y escala se guardan con "Guardar"; los
+/// recordatorios se guardan al momento.
 class ConfiguracionPage extends ConsumerStatefulWidget {
   const ConfiguracionPage({super.key, required this.inicial});
 
@@ -245,6 +250,11 @@ class _ConfiguracionPageState extends ConsumerState<ConfiguracionPage> {
             ),
             const SizedBox(height: 8),
             if (escalaLista != null) _VistaPrevia(escalaLista),
+            const SizedBox(height: 24),
+            const _Titulo('Recordatorios'),
+            const _EstadoPermisos(),
+            const SizedBox(height: 8),
+            const _RecordatoriosGlobales(),
           ],
         ),
       ),
@@ -356,6 +366,177 @@ class _VistaPrevia extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Permiso de notificaciones y alarmas exactas. Se vuelve a consultar al
+/// regresar a la app (por si el usuario los cambió en los ajustes).
+class _EstadoPermisos extends ConsumerStatefulWidget {
+  const _EstadoPermisos();
+
+  @override
+  ConsumerState<_EstadoPermisos> createState() => _EstadoPermisosState();
+}
+
+class _EstadoPermisosState extends ConsumerState<_EstadoPermisos>
+    with WidgetsBindingObserver {
+  bool? _permitidas;
+  bool? _exactas;
+  bool _negado = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _consultar();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _consultar(refrescar: true);
+  }
+
+  Future<void> _consultar({bool refrescar = false}) async {
+    final n = ref.read(notificacionesProvider);
+    final permitidas = await n.permitidas();
+    final exactas = await n.exactasPermitidas();
+    if (!mounted) return;
+    // Si cambió el permiso de exactas, se reprograma con el modo nuevo.
+    if (refrescar && exactas != _exactas) await n.refrescar();
+    if (!mounted) return;
+    setState(() {
+      _permitidas = permitidas;
+      _exactas = exactas;
+    });
+  }
+
+  Future<void> _pedirPermiso() async {
+    final ok = await ref.read(notificacionesProvider).pedirPermiso();
+    if (!mounted) return;
+    setState(() => _negado = !ok);
+    await _consultar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const rojo = Color(0xFF8C1D18);
+    const verde = Color(0xFF17663A);
+    final permitidas = _permitidas;
+    final exactas = _exactas;
+    if (permitidas == null || exactas == null) return const SizedBox.shrink();
+
+    return Card(
+      child: Column(
+        children: [
+          if (permitidas)
+            const ListTile(
+              leading: Icon(Icons.notifications_active_outlined, color: verde),
+              title: Text('Notificaciones activadas'),
+            )
+          else
+            ListTile(
+              leading: const Icon(Icons.notifications_off_outlined, color: rojo),
+              title: const Text('Notificaciones desactivadas'),
+              subtitle: Text(_negado
+                  ? 'Android ya no muestra el diálogo. Actívalas en Ajustes '
+                      '› Aplicaciones › app_academica › Notificaciones.'
+                  : 'Toca para permitirlas. Sin este permiso no sale ningún '
+                      'aviso.'),
+              onTap: _pedirPermiso,
+            ),
+          ListTile(
+            leading: Icon(
+              exactas ? Icons.alarm_on : Icons.alarm_outlined,
+              color: exactas ? verde : null,
+            ),
+            title: const Text('Avisos a la hora exacta'),
+            subtitle: Text(exactas
+                ? 'Activado'
+                : 'Desactivado: los avisos pueden llegar unos minutos tarde. '
+                    'Toca para activarlo en Android.'),
+            onTap: exactas
+                ? null
+                : () => ref.read(notificacionesProvider).pedirExactas(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Los recordatorios globales: se aplican a toda tarea o evaluación con
+/// fecha que use la configuración global (D-026). Máximo 5.
+class _RecordatoriosGlobales extends ConsumerWidget {
+  const _RecordatoriosGlobales();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tema = Theme.of(context);
+    final db = ref.read(baseDatosProvider);
+    final globales = switch (ref.watch(recordatoriosGlobalesProvider)) {
+      AsyncData(:final value) => value,
+      _ => null,
+    };
+    if (globales == null) return const SizedBox.shrink();
+
+    Future<void> editar(Recordatorio? r) async {
+      final nuevo = await editarRecordatorio(context, existente: r);
+      if (nuevo != null) await db.guardarRecordatorio(nuevo);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Se aplican a todas las tareas y evaluaciones con fecha, salvo las '
+          'que tengan avisos propios.',
+          style: tema.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        if (globales.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text('Sin recordatorios: no saldrá ningún aviso global.',
+                style: tema.textTheme.bodyMedium),
+          )
+        else
+          Card(
+            child: Column(
+              children: [
+                for (final r in globales)
+                  ListTile(
+                    leading: const Icon(Icons.notifications_outlined),
+                    title: Text(r.descripcion),
+                    onTap: () => editar(r),
+                    trailing: IconButton(
+                      tooltip: 'Quitar',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => db.eliminarRecordatorio(r.id!),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: puedeAgregarRecordatorio(globales.length)
+                ? () => editar(null)
+                : null,
+            icon: const Icon(Icons.add),
+            label: Text(puedeAgregarRecordatorio(globales.length)
+                ? 'Recordatorio'
+                : 'Máximo $maxRecordatorios recordatorios'),
+          ),
+        ),
+      ],
     );
   }
 }

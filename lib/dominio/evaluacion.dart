@@ -1,3 +1,4 @@
+import 'recordatorio.dart';
 import 'redondeo.dart';
 
 /// 100 % expresado en centésimas de punto porcentual (30 % = 3000).
@@ -25,6 +26,8 @@ class Evaluacion {
     this.nota,
     this.fecha,
     this.notaSupuesta,
+    this.hora,
+    this.avisos = ModoAvisos.global,
   });
 
   /// null mientras no se ha guardado.
@@ -45,6 +48,12 @@ class Evaluacion {
   /// Para la proyección (punto 4).
   final int? notaSupuesta;
 
+  /// Minutos desde medianoche; solo tiene sentido con [fecha].
+  final int? hora;
+
+  /// Se cambia con `fijarModoAvisos` de la base de datos.
+  final ModoAvisos avisos;
+
   bool get esHija => padreId != null;
 
   /// Copia con otra nota (la proyección prueba notas en las pendientes).
@@ -57,6 +66,8 @@ class Evaluacion {
         nota: nueva,
         fecha: fecha,
         notaSupuesta: notaSupuesta,
+        hora: hora,
+        avisos: avisos,
       );
 }
 

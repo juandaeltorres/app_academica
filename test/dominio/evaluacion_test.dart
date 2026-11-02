@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_academica/dominio/evaluacion.dart';
+import 'package:app_academica/dominio/recordatorio.dart';
 
 void main() {
   const parcial1 =
@@ -58,5 +59,24 @@ void main() {
     expect(formatearPorcentaje(1250), '12.5 %');
     expect(formatearPorcentaje(3333), '33.33 %');
     expect(formatearPorcentaje(10000), '100 %');
+  });
+
+  test('hora y avisos: por defecto vacíos y global; conNota los conserva', () {
+    expect(parcial1.hora, isNull);
+    expect(parcial1.avisos, ModoAvisos.global);
+    final e = Evaluacion(
+      id: 5,
+      materiaId: 1,
+      nombre: 'Parcial',
+      porcentaje: 3000,
+      fecha: DateTime(2026, 11, 10),
+      hora: 480,
+      avisos: ModoAvisos.propios,
+    );
+    final conNota = e.conNota(420);
+    expect(conNota.nota, 420);
+    expect(conNota.hora, 480);
+    expect(conNota.avisos, ModoAvisos.propios);
+    expect(conNota.fecha, DateTime(2026, 11, 10));
   });
 }

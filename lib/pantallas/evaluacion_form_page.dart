@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../dominio/bloque_horario.dart';
 import '../dominio/evaluacion.dart';
 import '../dominio/formato_fecha.dart';
+import '../dominio/recordatorio.dart';
 import '../dominio/redondeo.dart';
 import '../estado/providers.dart';
+import 'avisos_evento.dart';
 import 'widgets_materia.dart';
 
 /// Crear o editar una evaluación. Con [padre] es una sub-evaluación.
@@ -30,6 +33,14 @@ class _EvaluacionFormPageState extends ConsumerState<EvaluacionFormPage> {
   late final TextEditingController _porcentaje;
   late final TextEditingController _nota;
   DateTime? _fecha;
+  int? _hora;
+  late ModoAvisos _avisos;
+
+  /// Borrador de los recordatorios propios (se guardan con "Guardar").
+  List<Recordatorio> _propios = const [];
+
+  /// Al editar, se leen los propios guardados antes de dejar guardar.
+  bool _cargandoPropios = false;
   bool _guardando = false;
 
   bool get _esHija => widget.padre != null;
@@ -52,6 +63,23 @@ class _EvaluacionFormPageState extends ConsumerState<EvaluacionFormPage> {
           : (escala?.formatear(nota) ?? formatearCentesimas(nota, 2)),
     );
     _fecha = e?.fecha;
+    _hora = e?.hora;
+    _avisos = e?.avisos ?? ModoAvisos.global;
+    final id = e?.id;
+    if (id != null) {
+      _cargandoPropios = true;
+      ref
+          .read(baseDatosProvider)
+          .observarRecordatoriosDeEvaluacion(id)
+          .first
+          .then((lista) {
+        if (!mounted) return;
+        setState(() {
+          _propios = lista;
+          _cargandoPropios = false;
+        });
+      });
+    }
   }
 
   @override
@@ -72,10 +100,27 @@ class _EvaluacionFormPageState extends ConsumerState<EvaluacionFormPage> {
     if (elegida != null) setState(() => _fecha = elegida);
   }
 
+  Future<void> _elegirHora() async {
+    final h = _hora ?? 7 * 60;
+    final elegida = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: h ~/ 60, minute: h % 60),
+    );
+    if (elegida != null) {
+      setState(() => _hora = elegida.hour * 60 + elegida.minute);
+    }
+  }
+
   Future<void> _guardar(Evaluacion e) async {
     setState(() => _guardando = true);
+    final db = ref.read(baseDatosProvider);
     try {
-      await ref.read(baseDatosProvider).guardarEvaluacion(e);
+      // La evaluación primero (si es nueva, ahí nace su id) y después sus
+      // avisos; en una transacción: todo o nada.
+      await db.transaction(() async {
+        final id = await db.guardarEvaluacion(e);
+        await db.guardarAvisosDe(_avisos, _propios, evaluacionId: id);
+      });
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (err) {
@@ -146,6 +191,8 @@ class _EvaluacionFormPageState extends ConsumerState<EvaluacionFormPage> {
       porcentaje: porcentaje,
       nota: nota,
       fecha: _fecha,
+      hora: _fecha == null ? null : _hora,
+      avisos: _avisos,
       // Al registrar la nota real, la supuesta ya no sirve (fase 2b).
       notaSupuesta: nota == null ? existente?.notaSupuesta : null,
     );
@@ -166,7 +213,8 @@ class _EvaluacionFormPageState extends ConsumerState<EvaluacionFormPage> {
     final puedeGuardar = errores.isEmpty &&
         !porcentajeIlegible &&
         errorNota == null &&
-        !_guardando;
+        !_guardando &&
+        !_cargandoPropios;
 
     void alCambiar(String _) => setState(() {});
 
@@ -271,8 +319,42 @@ class _EvaluacionFormPageState extends ConsumerState<EvaluacionFormPage> {
                   : IconButton(
                       tooltip: 'Quitar fecha',
                       icon: const Icon(Icons.close),
-                      onPressed: () => setState(() => _fecha = null),
+                      // Sin fecha no hay hora.
+                      onPressed: () => setState(() {
+                        _fecha = null;
+                        _hora = null;
+                      }),
                     ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              enabled: _fecha != null,
+              leading: const Icon(Icons.schedule),
+              title: const Text('Hora (opcional)'),
+              subtitle: Text(_fecha == null
+                  ? 'Primero elige la fecha'
+                  : (_hora == null ? 'Sin hora' : formatearHora(_hora!))),
+              onTap: _elegirHora,
+              trailing: _fecha == null || _hora == null
+                  ? null
+                  : IconButton(
+                      tooltip: 'Quitar hora',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() => _hora = null),
+                    ),
+            ),
+            const SizedBox(height: 16),
+            SeccionAvisos(
+              modo: _avisos,
+              propios: _propios,
+              hora: _fecha == null ? null : _hora,
+              onModo: (m) => setState(() => _avisos = m),
+              onPropios: (l) => setState(() => _propios = l),
+              motivoDesactivada: _fecha == null
+                  ? 'Ponle fecha para que tenga avisos.'
+                  : (nota != null
+                      ? 'Ya tiene nota: no tendrá avisos.'
+                      : null),
             ),
           ],
         ),

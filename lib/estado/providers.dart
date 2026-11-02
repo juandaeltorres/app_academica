@@ -5,7 +5,9 @@ import '../dominio/bloque_horario.dart';
 import '../dominio/evaluacion.dart';
 import '../dominio/materia.dart';
 import '../dominio/perfil.dart';
+import '../dominio/recordatorio.dart';
 import '../dominio/semestre.dart';
+import '../dominio/tarea_evento.dart';
 
 /// Una sola base de datos para toda la app; se cierra si el provider se destruye.
 final baseDatosProvider = Provider<BaseDatos>((ref) {
@@ -57,4 +59,33 @@ final bloquesMateriaProvider =
 /// Materias de todos los semestres (para el promedio acumulado).
 final todasLasMateriasProvider = StreamProvider<List<Materia>>((ref) {
   return ref.watch(baseDatosProvider).observarTodasLasMaterias();
+});
+
+/// Todas las tareas, por fecha y hora (sin filtrar por estado de materia).
+final tareasProvider = StreamProvider<List<TareaEvento>>((ref) {
+  return ref.watch(baseDatosProvider).observarTareas();
+});
+
+/// Recordatorios de Configuración.
+final recordatoriosGlobalesProvider = StreamProvider<List<Recordatorio>>((ref) {
+  return ref.watch(baseDatosProvider).observarRecordatoriosGlobales();
+});
+
+/// Recordatorios propios de una tarea (el argumento es el id de la tarea).
+final recordatoriosTareaProvider =
+    StreamProvider.family<List<Recordatorio>, int>((ref, tareaId) {
+  return ref.watch(baseDatosProvider).observarRecordatoriosDeTarea(tareaId);
+});
+
+/// Recordatorios propios de una evaluación (el argumento es su id).
+final recordatoriosEvaluacionProvider =
+    StreamProvider.family<List<Recordatorio>, int>((ref, evaluacionId) {
+  return ref
+      .watch(baseDatosProvider)
+      .observarRecordatoriosDeEvaluacion(evaluacionId);
+});
+
+/// Evaluaciones de todas las materias (para la Agenda y Hoy).
+final todasLasEvaluacionesProvider = StreamProvider<List<Evaluacion>>((ref) {
+  return ref.watch(baseDatosProvider).observarTodasLasEvaluaciones();
 });
