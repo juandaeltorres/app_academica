@@ -57,6 +57,18 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.2
   build_runner: ^2.17.1
+  flutter_launcher_icons: ^0.14.4
+
+# Ícono de la app "La U" (05-marca.md). Las imágenes de assets/icono/ solo
+# las usa esta herramienta; no van declaradas en flutter/assets.
+# Regenerar con: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icono/icono.png"
+  adaptive_icon_background: "#1A5FB4"
+  adaptive_icon_foreground: "assets/icono/adaptativo_frente.png"
+  adaptive_icon_monochrome: "assets/icono/adaptativo_monocromo.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

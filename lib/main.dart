@@ -27,7 +27,7 @@ class AppAcademica extends StatelessWidget {
   Widget build(BuildContext context) {
     const semilla = Color(0xFF1A5FB4);
     return MaterialApp(
-      title: 'App académica',
+      title: 'La U',
       debugShowCheckedModeBanner: false,
       // Calendario, botones de diálogos y textos del sistema en español.
       locale: const Locale('es'),
