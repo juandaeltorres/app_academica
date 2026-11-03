@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../dominio/agenda.dart';
 import '../dominio/calculo_notas.dart';
+import '../dominio/encabezado_hoy.dart';
 import '../dominio/formato_fecha.dart';
 import '../dominio/horario.dart';
 import '../dominio/materia.dart';
 import '../dominio/perfil.dart';
+import '../dominio/semestre.dart';
 import '../estado/agenda_provider.dart';
 import '../estado/horario_provider.dart';
+import '../estado/hoy_provider.dart';
 import '../estado/navegacion_provider.dart';
 import '../estado/pensum_provider.dart';
 import '../estado/providers.dart';
@@ -21,8 +24,15 @@ import 'proyectar_notas_page.dart';
 import 'resultado_materia.dart';
 import 'widgets_materia.dart';
 
-/// Pantalla Hoy. Saludo, promedio acumulado, avance de carrera y nivel
-/// (Fase 5), alertas, clases de hoy y pendientes de los próximos 7 días.
+/// Color de los títulos del tema (D-012): #0E2A4D en claro, #D6E3FF en
+/// oscuro. El tema solo usa la semilla, así que se toma de aquí.
+Color colorTitulos(ThemeData tema) => tema.brightness == Brightness.dark
+    ? const Color(0xFFD6E3FF)
+    : const Color(0xFF0E2A4D);
+
+/// Pantalla Hoy. Encabezado con la carrera, sección plegable "Ver avance"
+/// (promedios, nivel y avance por ciclo), alertas, clases de hoy y
+/// pendientes de los próximos 7 días.
 class HoyPage extends ConsumerWidget {
   const HoyPage({super.key});
 
@@ -50,17 +60,33 @@ class HoyPage extends ConsumerWidget {
     final hoy = formatearFechaLarga(DateTime.now());
     final subtitulo =
         activo == null ? 'Sin semestre activo · $hoy' : 'Periodo ${activo.nombre} · $hoy';
+    final carrera = nombreCarrera(
+      cicloActual: ref.watch(avanceProvider)?.actual?.ciclo.nombre,
+      programaPerfil: config?.perfil.programa,
+    );
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(saludo, style: tema.textTheme.headlineSmall),
+                  Text(saludo, style: tema.textTheme.titleMedium),
+                  if (carrera != null)
+                    // Sin maxLines ni ellipsis: si es largo, hace salto de línea.
+                    Text(
+                      carrera,
+                      softWrap: true,
+                      style: tema.textTheme.headlineMedium?.copyWith(
+                        color: colorTitulos(tema),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  const SizedBox(height: 2),
                   Text(subtitulo, style: tema.textTheme.bodyMedium),
                 ],
               ),
@@ -88,9 +114,7 @@ class HoyPage extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 16),
-        const _TarjetaPromedio(),
-        const SizedBox(height: 12),
-        const _TarjetaAvance(),
+        _SeccionAvance(semestreActivo: activo),
         const SizedBox(height: 12),
         if (activo?.id case final idActivo?) _Alertas(semestreId: idActivo),
         const SizedBox(height: 20),
@@ -106,79 +130,161 @@ class HoyPage extends ConsumerWidget {
   }
 }
 
-/// Nivel académico y avance del ciclo que se está cursando (Fase 5).
-/// Tocarla abre la pantalla Pensum.
-class _TarjetaAvance extends ConsumerWidget {
-  const _TarjetaAvance();
+/// Sección plegable "Ver avance" (reemplaza las tarjetas de promedio y de
+/// avance). Cerrada: "Nivel 3 · Promedio 4.1". Abierta: promedio acumulado y
+/// del semestre activo (D-014), nivel (D-015), barra de cada ciclo (D-032) y
+/// "Ver pensum". Solo reorganiza: los cálculos son los de siempre.
+/// El estado abierto vive en memoria ([avanceAbiertoProvider]).
+class _SeccionAvance extends ConsumerWidget {
+  const _SeccionAvance({required this.semestreActivo});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tema = Theme.of(context);
-    final resumen = ref.watch(avanceProvider);
-    final actual = resumen?.actual;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const PensumPage()),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('Avance de carrera',
-                        style: tema.textTheme.titleSmall),
-                  ),
-                  const Icon(Icons.chevron_right),
-                ],
-              ),
-              if (resumen == null)
-                const Text('Sin pensum cargado')
-              else ...[
-                Text('Nivel ${resumen.nivel}',
-                    style: tema.textTheme.headlineMedium),
-                if (actual != null) ...[
-                  Text(actual.ciclo.nombre, style: tema.textTheme.bodySmall),
-                  BarraCiclo(avance: actual, compacta: true),
-                ],
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Promedio acumulado de todos los semestres (D-014).
-class _TarjetaPromedio extends ConsumerWidget {
-  const _TarjetaPromedio();
+  final Semestre? semestreActivo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
     final escala = escalaActual(ref);
-    final materias = switch (ref.watch(todasLasMateriasProvider)) {
+    final abierta = ref.watch(avanceAbiertoProvider);
+    final resumen = ref.watch(avanceProvider);
+    final todas = switch (ref.watch(todasLasMateriasProvider)) {
       AsyncData(:final value) => value,
       _ => const <Materia>[],
     };
-    final promedio = promedioPonderado(materias, escala);
+    final acumulado = promedioPonderado(todas, escala);
+    final idActivo = semestreActivo?.id;
+    final delSemestre = idActivo == null
+        ? null
+        : switch (ref.watch(materiasProvider(idActivo))) {
+            AsyncData(:final value) => promedioPonderado(value, escala),
+            _ => null,
+          };
+
+    final linea = resumenAvanceCorto(
+      nivel: resumen?.nivel,
+      promedio: acumulado == null ? null : escala.formatear(acumulado),
+    );
+
     return Card(
-      child: ListTile(
-        leading: const Icon(Icons.insights_outlined),
-        title: const Text('Promedio acumulado'),
-        subtitle: Text(promedio == null
-            ? 'Aparece cuando cierres tu primera materia'
-            : 'Sobre las materias aprobadas y reprobadas'),
-        trailing: promedio == null
-            ? null
-            : Text(escala.formatear(promedio),
-                style: tema.textTheme.headlineSmall),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.insights_outlined),
+            title: Text(linea, style: tema.textTheme.titleMedium),
+            // Estado por texto y por ícono, no solo color (D-012).
+            subtitle: Text(abierta ? 'Ocultar avance' : 'Ver avance'),
+            trailing: AnimatedRotation(
+              turns: abierta ? 0.5 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: const Icon(Icons.expand_more),
+            ),
+            onTap: () => ref.read(avanceAbiertoProvider.notifier).alternar(),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: Alignment.topCenter,
+            child: !abierta
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Divider(height: 1),
+                        const SizedBox(height: 12),
+                        _FilaDato(
+                          titulo: 'Promedio acumulado',
+                          valor: acumulado == null
+                              ? '—'
+                              : escala.formatear(acumulado),
+                          detalle: acumulado == null
+                              ? 'Aparece cuando cierres tu primera materia'
+                              : 'Sobre las materias aprobadas y reprobadas',
+                        ),
+                        if (semestreActivo != null) ...[
+                          const SizedBox(height: 10),
+                          _FilaDato(
+                            titulo:
+                                'Promedio del semestre ${semestreActivo!.nombre}',
+                            valor: delSemestre == null
+                                ? '—'
+                                : escala.formatear(delSemestre),
+                            detalle: delSemestre == null
+                                ? 'Se calcula al cerrar materias'
+                                : null,
+                          ),
+                        ],
+                        if (resumen == null) ...[
+                          const SizedBox(height: 10),
+                          Text('Sin pensum cargado: el nivel y el avance '
+                              'aparecen al cargarlo en Configuración.',
+                              style: tema.textTheme.bodySmall),
+                        ] else ...[
+                          const SizedBox(height: 10),
+                          _FilaDato(
+                            titulo: 'Nivel académico',
+                            valor: 'Nivel ${resumen.nivel}',
+                            detalle: '${resumen.creditosNivel} de '
+                                '${resumen.umbralDelNivel} créditos del nivel '
+                                '${resumen.nivel}: ${resumen.creditos.aprobados} '
+                                'aprobados + ${resumen.creditos.enCurso} en curso',
+                          ),
+                          for (final c in resumen.ciclos) ...[
+                            const SizedBox(height: 14),
+                            BarraCiclo(avance: c),
+                          ],
+                        ],
+                        const SizedBox(height: 4),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                  builder: (_) => const PensumPage()),
+                            ),
+                            icon: const Icon(Icons.school_outlined),
+                            label: const Text('Ver pensum'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// Un dato de la sección de avance: título y detalle a la izquierda, valor
+/// grande a la derecha.
+class _FilaDato extends StatelessWidget {
+  const _FilaDato({required this.titulo, required this.valor, this.detalle});
+
+  final String titulo;
+  final String valor;
+  final String? detalle;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(titulo, style: tema.textTheme.titleSmall),
+              if (detalle != null)
+                Text(detalle!, style: tema.textTheme.bodySmall),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(valor, style: tema.textTheme.titleLarge),
+      ],
     );
   }
 }
