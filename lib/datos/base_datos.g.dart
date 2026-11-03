@@ -984,6 +984,1326 @@ class SemestresCompanion extends UpdateCompanion<SemestreFila> {
   }
 }
 
+class $PensumsTable extends Pensums with TableInfo<$PensumsTable, PensumFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PensumsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _institucionMeta = const VerificationMeta(
+    'institucion',
+  );
+  @override
+  late final GeneratedColumn<String> institucion = GeneratedColumn<String>(
+    'institucion',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _programaMeta = const VerificationMeta(
+    'programa',
+  );
+  @override
+  late final GeneratedColumn<String> programa = GeneratedColumn<String>(
+    'programa',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
+  @override
+  late final GeneratedColumn<String> fecha = GeneratedColumn<String>(
+    'fecha',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _formatoVersionMeta = const VerificationMeta(
+    'formatoVersion',
+  );
+  @override
+  late final GeneratedColumn<int> formatoVersion = GeneratedColumn<int>(
+    'formato_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ciclosMeta = const VerificationMeta('ciclos');
+  @override
+  late final GeneratedColumn<String> ciclos = GeneratedColumn<String>(
+    'ciclos',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _areasMeta = const VerificationMeta('areas');
+  @override
+  late final GeneratedColumn<String> areas = GeneratedColumn<String>(
+    'areas',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activoMeta = const VerificationMeta('activo');
+  @override
+  late final GeneratedColumn<bool> activo = GeneratedColumn<bool>(
+    'activo',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("activo" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    institucion,
+    programa,
+    version,
+    fecha,
+    formatoVersion,
+    ciclos,
+    areas,
+    activo,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pensums';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PensumFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('institucion')) {
+      context.handle(
+        _institucionMeta,
+        institucion.isAcceptableOrUnknown(
+          data['institucion']!,
+          _institucionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_institucionMeta);
+    }
+    if (data.containsKey('programa')) {
+      context.handle(
+        _programaMeta,
+        programa.isAcceptableOrUnknown(data['programa']!, _programaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_programaMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('fecha')) {
+      context.handle(
+        _fechaMeta,
+        fecha.isAcceptableOrUnknown(data['fecha']!, _fechaMeta),
+      );
+    }
+    if (data.containsKey('formato_version')) {
+      context.handle(
+        _formatoVersionMeta,
+        formatoVersion.isAcceptableOrUnknown(
+          data['formato_version']!,
+          _formatoVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_formatoVersionMeta);
+    }
+    if (data.containsKey('ciclos')) {
+      context.handle(
+        _ciclosMeta,
+        ciclos.isAcceptableOrUnknown(data['ciclos']!, _ciclosMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ciclosMeta);
+    }
+    if (data.containsKey('areas')) {
+      context.handle(
+        _areasMeta,
+        areas.isAcceptableOrUnknown(data['areas']!, _areasMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_areasMeta);
+    }
+    if (data.containsKey('activo')) {
+      context.handle(
+        _activoMeta,
+        activo.isAcceptableOrUnknown(data['activo']!, _activoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PensumFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PensumFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      institucion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}institucion'],
+      )!,
+      programa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}programa'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      )!,
+      fecha: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fecha'],
+      ),
+      formatoVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}formato_version'],
+      )!,
+      ciclos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ciclos'],
+      )!,
+      areas: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}areas'],
+      )!,
+      activo: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}activo'],
+      )!,
+    );
+  }
+
+  @override
+  $PensumsTable createAlias(String alias) {
+    return $PensumsTable(attachedDatabase, alias);
+  }
+}
+
+class PensumFila extends DataClass implements Insertable<PensumFila> {
+  final int id;
+  final String institucion;
+  final String programa;
+  final String version;
+  final String? fecha;
+  final int formatoVersion;
+  final String ciclos;
+  final String areas;
+  final bool activo;
+  const PensumFila({
+    required this.id,
+    required this.institucion,
+    required this.programa,
+    required this.version,
+    this.fecha,
+    required this.formatoVersion,
+    required this.ciclos,
+    required this.areas,
+    required this.activo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['institucion'] = Variable<String>(institucion);
+    map['programa'] = Variable<String>(programa);
+    map['version'] = Variable<String>(version);
+    if (!nullToAbsent || fecha != null) {
+      map['fecha'] = Variable<String>(fecha);
+    }
+    map['formato_version'] = Variable<int>(formatoVersion);
+    map['ciclos'] = Variable<String>(ciclos);
+    map['areas'] = Variable<String>(areas);
+    map['activo'] = Variable<bool>(activo);
+    return map;
+  }
+
+  PensumsCompanion toCompanion(bool nullToAbsent) {
+    return PensumsCompanion(
+      id: Value(id),
+      institucion: Value(institucion),
+      programa: Value(programa),
+      version: Value(version),
+      fecha: fecha == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fecha),
+      formatoVersion: Value(formatoVersion),
+      ciclos: Value(ciclos),
+      areas: Value(areas),
+      activo: Value(activo),
+    );
+  }
+
+  factory PensumFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PensumFila(
+      id: serializer.fromJson<int>(json['id']),
+      institucion: serializer.fromJson<String>(json['institucion']),
+      programa: serializer.fromJson<String>(json['programa']),
+      version: serializer.fromJson<String>(json['version']),
+      fecha: serializer.fromJson<String?>(json['fecha']),
+      formatoVersion: serializer.fromJson<int>(json['formatoVersion']),
+      ciclos: serializer.fromJson<String>(json['ciclos']),
+      areas: serializer.fromJson<String>(json['areas']),
+      activo: serializer.fromJson<bool>(json['activo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'institucion': serializer.toJson<String>(institucion),
+      'programa': serializer.toJson<String>(programa),
+      'version': serializer.toJson<String>(version),
+      'fecha': serializer.toJson<String?>(fecha),
+      'formatoVersion': serializer.toJson<int>(formatoVersion),
+      'ciclos': serializer.toJson<String>(ciclos),
+      'areas': serializer.toJson<String>(areas),
+      'activo': serializer.toJson<bool>(activo),
+    };
+  }
+
+  PensumFila copyWith({
+    int? id,
+    String? institucion,
+    String? programa,
+    String? version,
+    Value<String?> fecha = const Value.absent(),
+    int? formatoVersion,
+    String? ciclos,
+    String? areas,
+    bool? activo,
+  }) => PensumFila(
+    id: id ?? this.id,
+    institucion: institucion ?? this.institucion,
+    programa: programa ?? this.programa,
+    version: version ?? this.version,
+    fecha: fecha.present ? fecha.value : this.fecha,
+    formatoVersion: formatoVersion ?? this.formatoVersion,
+    ciclos: ciclos ?? this.ciclos,
+    areas: areas ?? this.areas,
+    activo: activo ?? this.activo,
+  );
+  PensumFila copyWithCompanion(PensumsCompanion data) {
+    return PensumFila(
+      id: data.id.present ? data.id.value : this.id,
+      institucion: data.institucion.present
+          ? data.institucion.value
+          : this.institucion,
+      programa: data.programa.present ? data.programa.value : this.programa,
+      version: data.version.present ? data.version.value : this.version,
+      fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      formatoVersion: data.formatoVersion.present
+          ? data.formatoVersion.value
+          : this.formatoVersion,
+      ciclos: data.ciclos.present ? data.ciclos.value : this.ciclos,
+      areas: data.areas.present ? data.areas.value : this.areas,
+      activo: data.activo.present ? data.activo.value : this.activo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PensumFila(')
+          ..write('id: $id, ')
+          ..write('institucion: $institucion, ')
+          ..write('programa: $programa, ')
+          ..write('version: $version, ')
+          ..write('fecha: $fecha, ')
+          ..write('formatoVersion: $formatoVersion, ')
+          ..write('ciclos: $ciclos, ')
+          ..write('areas: $areas, ')
+          ..write('activo: $activo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    institucion,
+    programa,
+    version,
+    fecha,
+    formatoVersion,
+    ciclos,
+    areas,
+    activo,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PensumFila &&
+          other.id == this.id &&
+          other.institucion == this.institucion &&
+          other.programa == this.programa &&
+          other.version == this.version &&
+          other.fecha == this.fecha &&
+          other.formatoVersion == this.formatoVersion &&
+          other.ciclos == this.ciclos &&
+          other.areas == this.areas &&
+          other.activo == this.activo);
+}
+
+class PensumsCompanion extends UpdateCompanion<PensumFila> {
+  final Value<int> id;
+  final Value<String> institucion;
+  final Value<String> programa;
+  final Value<String> version;
+  final Value<String?> fecha;
+  final Value<int> formatoVersion;
+  final Value<String> ciclos;
+  final Value<String> areas;
+  final Value<bool> activo;
+  const PensumsCompanion({
+    this.id = const Value.absent(),
+    this.institucion = const Value.absent(),
+    this.programa = const Value.absent(),
+    this.version = const Value.absent(),
+    this.fecha = const Value.absent(),
+    this.formatoVersion = const Value.absent(),
+    this.ciclos = const Value.absent(),
+    this.areas = const Value.absent(),
+    this.activo = const Value.absent(),
+  });
+  PensumsCompanion.insert({
+    this.id = const Value.absent(),
+    required String institucion,
+    required String programa,
+    required String version,
+    this.fecha = const Value.absent(),
+    required int formatoVersion,
+    required String ciclos,
+    required String areas,
+    this.activo = const Value.absent(),
+  }) : institucion = Value(institucion),
+       programa = Value(programa),
+       version = Value(version),
+       formatoVersion = Value(formatoVersion),
+       ciclos = Value(ciclos),
+       areas = Value(areas);
+  static Insertable<PensumFila> custom({
+    Expression<int>? id,
+    Expression<String>? institucion,
+    Expression<String>? programa,
+    Expression<String>? version,
+    Expression<String>? fecha,
+    Expression<int>? formatoVersion,
+    Expression<String>? ciclos,
+    Expression<String>? areas,
+    Expression<bool>? activo,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (institucion != null) 'institucion': institucion,
+      if (programa != null) 'programa': programa,
+      if (version != null) 'version': version,
+      if (fecha != null) 'fecha': fecha,
+      if (formatoVersion != null) 'formato_version': formatoVersion,
+      if (ciclos != null) 'ciclos': ciclos,
+      if (areas != null) 'areas': areas,
+      if (activo != null) 'activo': activo,
+    });
+  }
+
+  PensumsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? institucion,
+    Value<String>? programa,
+    Value<String>? version,
+    Value<String?>? fecha,
+    Value<int>? formatoVersion,
+    Value<String>? ciclos,
+    Value<String>? areas,
+    Value<bool>? activo,
+  }) {
+    return PensumsCompanion(
+      id: id ?? this.id,
+      institucion: institucion ?? this.institucion,
+      programa: programa ?? this.programa,
+      version: version ?? this.version,
+      fecha: fecha ?? this.fecha,
+      formatoVersion: formatoVersion ?? this.formatoVersion,
+      ciclos: ciclos ?? this.ciclos,
+      areas: areas ?? this.areas,
+      activo: activo ?? this.activo,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (institucion.present) {
+      map['institucion'] = Variable<String>(institucion.value);
+    }
+    if (programa.present) {
+      map['programa'] = Variable<String>(programa.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (fecha.present) {
+      map['fecha'] = Variable<String>(fecha.value);
+    }
+    if (formatoVersion.present) {
+      map['formato_version'] = Variable<int>(formatoVersion.value);
+    }
+    if (ciclos.present) {
+      map['ciclos'] = Variable<String>(ciclos.value);
+    }
+    if (areas.present) {
+      map['areas'] = Variable<String>(areas.value);
+    }
+    if (activo.present) {
+      map['activo'] = Variable<bool>(activo.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PensumsCompanion(')
+          ..write('id: $id, ')
+          ..write('institucion: $institucion, ')
+          ..write('programa: $programa, ')
+          ..write('version: $version, ')
+          ..write('fecha: $fecha, ')
+          ..write('formatoVersion: $formatoVersion, ')
+          ..write('ciclos: $ciclos, ')
+          ..write('areas: $areas, ')
+          ..write('activo: $activo')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MateriasPensumTable extends MateriasPensum
+    with TableInfo<$MateriasPensumTable, MateriaPensumFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MateriasPensumTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _pensumIdMeta = const VerificationMeta(
+    'pensumId',
+  );
+  @override
+  late final GeneratedColumn<int> pensumId = GeneratedColumn<int>(
+    'pensum_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES pensums (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _claveMeta = const VerificationMeta('clave');
+  @override
+  late final GeneratedColumn<String> clave = GeneratedColumn<String>(
+    'clave',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _codigoMeta = const VerificationMeta('codigo');
+  @override
+  late final GeneratedColumn<String> codigo = GeneratedColumn<String>(
+    'codigo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+    'nombre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nivelMeta = const VerificationMeta('nivel');
+  @override
+  late final GeneratedColumn<int> nivel = GeneratedColumn<int>(
+    'nivel',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creditosMeta = const VerificationMeta(
+    'creditos',
+  );
+  @override
+  late final GeneratedColumn<int> creditos = GeneratedColumn<int>(
+    'creditos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _areaMeta = const VerificationMeta('area');
+  @override
+  late final GeneratedColumn<String> area = GeneratedColumn<String>(
+    'area',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TipoMateriaPensum, String> tipo =
+      GeneratedColumn<String>(
+        'tipo',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TipoMateriaPensum>($MateriasPensumTable.$convertertipo);
+  static const VerificationMeta _cicloMeta = const VerificationMeta('ciclo');
+  @override
+  late final GeneratedColumn<String> ciclo = GeneratedColumn<String>(
+    'ciclo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _horasPresencialesMeta = const VerificationMeta(
+    'horasPresenciales',
+  );
+  @override
+  late final GeneratedColumn<int> horasPresenciales = GeneratedColumn<int>(
+    'horas_presenciales',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _horasIndependientesMeta =
+      const VerificationMeta('horasIndependientes');
+  @override
+  late final GeneratedColumn<int> horasIndependientes = GeneratedColumn<int>(
+    'horas_independientes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ordenMeta = const VerificationMeta('orden');
+  @override
+  late final GeneratedColumn<int> orden = GeneratedColumn<int>(
+    'orden',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    pensumId,
+    clave,
+    codigo,
+    nombre,
+    nivel,
+    creditos,
+    area,
+    tipo,
+    ciclo,
+    horasPresenciales,
+    horasIndependientes,
+    orden,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'materias_pensum';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MateriaPensumFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('pensum_id')) {
+      context.handle(
+        _pensumIdMeta,
+        pensumId.isAcceptableOrUnknown(data['pensum_id']!, _pensumIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pensumIdMeta);
+    }
+    if (data.containsKey('clave')) {
+      context.handle(
+        _claveMeta,
+        clave.isAcceptableOrUnknown(data['clave']!, _claveMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_claveMeta);
+    }
+    if (data.containsKey('codigo')) {
+      context.handle(
+        _codigoMeta,
+        codigo.isAcceptableOrUnknown(data['codigo']!, _codigoMeta),
+      );
+    }
+    if (data.containsKey('nombre')) {
+      context.handle(
+        _nombreMeta,
+        nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nombreMeta);
+    }
+    if (data.containsKey('nivel')) {
+      context.handle(
+        _nivelMeta,
+        nivel.isAcceptableOrUnknown(data['nivel']!, _nivelMeta),
+      );
+    }
+    if (data.containsKey('creditos')) {
+      context.handle(
+        _creditosMeta,
+        creditos.isAcceptableOrUnknown(data['creditos']!, _creditosMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creditosMeta);
+    }
+    if (data.containsKey('area')) {
+      context.handle(
+        _areaMeta,
+        area.isAcceptableOrUnknown(data['area']!, _areaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_areaMeta);
+    }
+    if (data.containsKey('ciclo')) {
+      context.handle(
+        _cicloMeta,
+        ciclo.isAcceptableOrUnknown(data['ciclo']!, _cicloMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cicloMeta);
+    }
+    if (data.containsKey('horas_presenciales')) {
+      context.handle(
+        _horasPresencialesMeta,
+        horasPresenciales.isAcceptableOrUnknown(
+          data['horas_presenciales']!,
+          _horasPresencialesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('horas_independientes')) {
+      context.handle(
+        _horasIndependientesMeta,
+        horasIndependientes.isAcceptableOrUnknown(
+          data['horas_independientes']!,
+          _horasIndependientesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('orden')) {
+      context.handle(
+        _ordenMeta,
+        orden.isAcceptableOrUnknown(data['orden']!, _ordenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ordenMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {pensumId, clave},
+  ];
+  @override
+  MateriaPensumFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MateriaPensumFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      pensumId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pensum_id'],
+      )!,
+      clave: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}clave'],
+      )!,
+      codigo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}codigo'],
+      ),
+      nombre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombre'],
+      )!,
+      nivel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nivel'],
+      ),
+      creditos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}creditos'],
+      )!,
+      area: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area'],
+      )!,
+      tipo: $MateriasPensumTable.$convertertipo.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tipo'],
+        )!,
+      ),
+      ciclo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ciclo'],
+      )!,
+      horasPresenciales: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}horas_presenciales'],
+      ),
+      horasIndependientes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}horas_independientes'],
+      ),
+      orden: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}orden'],
+      )!,
+    );
+  }
+
+  @override
+  $MateriasPensumTable createAlias(String alias) {
+    return $MateriasPensumTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TipoMateriaPensum, String, String> $convertertipo =
+      const EnumNameConverter<TipoMateriaPensum>(TipoMateriaPensum.values);
+}
+
+class MateriaPensumFila extends DataClass
+    implements Insertable<MateriaPensumFila> {
+  final int id;
+  final int pensumId;
+  final String clave;
+  final String? codigo;
+  final String nombre;
+
+  /// null en las propedéuticas.
+  final int? nivel;
+  final int creditos;
+  final String area;
+  final TipoMateriaPensum tipo;
+  final String ciclo;
+
+  /// Semanales (`tps` y `tis` en el JSON del ITM).
+  final int? horasPresenciales;
+  final int? horasIndependientes;
+
+  /// Posición en el archivo, para listar igual que la malla.
+  final int orden;
+  const MateriaPensumFila({
+    required this.id,
+    required this.pensumId,
+    required this.clave,
+    this.codigo,
+    required this.nombre,
+    this.nivel,
+    required this.creditos,
+    required this.area,
+    required this.tipo,
+    required this.ciclo,
+    this.horasPresenciales,
+    this.horasIndependientes,
+    required this.orden,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['pensum_id'] = Variable<int>(pensumId);
+    map['clave'] = Variable<String>(clave);
+    if (!nullToAbsent || codigo != null) {
+      map['codigo'] = Variable<String>(codigo);
+    }
+    map['nombre'] = Variable<String>(nombre);
+    if (!nullToAbsent || nivel != null) {
+      map['nivel'] = Variable<int>(nivel);
+    }
+    map['creditos'] = Variable<int>(creditos);
+    map['area'] = Variable<String>(area);
+    {
+      map['tipo'] = Variable<String>(
+        $MateriasPensumTable.$convertertipo.toSql(tipo),
+      );
+    }
+    map['ciclo'] = Variable<String>(ciclo);
+    if (!nullToAbsent || horasPresenciales != null) {
+      map['horas_presenciales'] = Variable<int>(horasPresenciales);
+    }
+    if (!nullToAbsent || horasIndependientes != null) {
+      map['horas_independientes'] = Variable<int>(horasIndependientes);
+    }
+    map['orden'] = Variable<int>(orden);
+    return map;
+  }
+
+  MateriasPensumCompanion toCompanion(bool nullToAbsent) {
+    return MateriasPensumCompanion(
+      id: Value(id),
+      pensumId: Value(pensumId),
+      clave: Value(clave),
+      codigo: codigo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(codigo),
+      nombre: Value(nombre),
+      nivel: nivel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nivel),
+      creditos: Value(creditos),
+      area: Value(area),
+      tipo: Value(tipo),
+      ciclo: Value(ciclo),
+      horasPresenciales: horasPresenciales == null && nullToAbsent
+          ? const Value.absent()
+          : Value(horasPresenciales),
+      horasIndependientes: horasIndependientes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(horasIndependientes),
+      orden: Value(orden),
+    );
+  }
+
+  factory MateriaPensumFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MateriaPensumFila(
+      id: serializer.fromJson<int>(json['id']),
+      pensumId: serializer.fromJson<int>(json['pensumId']),
+      clave: serializer.fromJson<String>(json['clave']),
+      codigo: serializer.fromJson<String?>(json['codigo']),
+      nombre: serializer.fromJson<String>(json['nombre']),
+      nivel: serializer.fromJson<int?>(json['nivel']),
+      creditos: serializer.fromJson<int>(json['creditos']),
+      area: serializer.fromJson<String>(json['area']),
+      tipo: $MateriasPensumTable.$convertertipo.fromJson(
+        serializer.fromJson<String>(json['tipo']),
+      ),
+      ciclo: serializer.fromJson<String>(json['ciclo']),
+      horasPresenciales: serializer.fromJson<int?>(json['horasPresenciales']),
+      horasIndependientes: serializer.fromJson<int?>(
+        json['horasIndependientes'],
+      ),
+      orden: serializer.fromJson<int>(json['orden']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'pensumId': serializer.toJson<int>(pensumId),
+      'clave': serializer.toJson<String>(clave),
+      'codigo': serializer.toJson<String?>(codigo),
+      'nombre': serializer.toJson<String>(nombre),
+      'nivel': serializer.toJson<int?>(nivel),
+      'creditos': serializer.toJson<int>(creditos),
+      'area': serializer.toJson<String>(area),
+      'tipo': serializer.toJson<String>(
+        $MateriasPensumTable.$convertertipo.toJson(tipo),
+      ),
+      'ciclo': serializer.toJson<String>(ciclo),
+      'horasPresenciales': serializer.toJson<int?>(horasPresenciales),
+      'horasIndependientes': serializer.toJson<int?>(horasIndependientes),
+      'orden': serializer.toJson<int>(orden),
+    };
+  }
+
+  MateriaPensumFila copyWith({
+    int? id,
+    int? pensumId,
+    String? clave,
+    Value<String?> codigo = const Value.absent(),
+    String? nombre,
+    Value<int?> nivel = const Value.absent(),
+    int? creditos,
+    String? area,
+    TipoMateriaPensum? tipo,
+    String? ciclo,
+    Value<int?> horasPresenciales = const Value.absent(),
+    Value<int?> horasIndependientes = const Value.absent(),
+    int? orden,
+  }) => MateriaPensumFila(
+    id: id ?? this.id,
+    pensumId: pensumId ?? this.pensumId,
+    clave: clave ?? this.clave,
+    codigo: codigo.present ? codigo.value : this.codigo,
+    nombre: nombre ?? this.nombre,
+    nivel: nivel.present ? nivel.value : this.nivel,
+    creditos: creditos ?? this.creditos,
+    area: area ?? this.area,
+    tipo: tipo ?? this.tipo,
+    ciclo: ciclo ?? this.ciclo,
+    horasPresenciales: horasPresenciales.present
+        ? horasPresenciales.value
+        : this.horasPresenciales,
+    horasIndependientes: horasIndependientes.present
+        ? horasIndependientes.value
+        : this.horasIndependientes,
+    orden: orden ?? this.orden,
+  );
+  MateriaPensumFila copyWithCompanion(MateriasPensumCompanion data) {
+    return MateriaPensumFila(
+      id: data.id.present ? data.id.value : this.id,
+      pensumId: data.pensumId.present ? data.pensumId.value : this.pensumId,
+      clave: data.clave.present ? data.clave.value : this.clave,
+      codigo: data.codigo.present ? data.codigo.value : this.codigo,
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      nivel: data.nivel.present ? data.nivel.value : this.nivel,
+      creditos: data.creditos.present ? data.creditos.value : this.creditos,
+      area: data.area.present ? data.area.value : this.area,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      ciclo: data.ciclo.present ? data.ciclo.value : this.ciclo,
+      horasPresenciales: data.horasPresenciales.present
+          ? data.horasPresenciales.value
+          : this.horasPresenciales,
+      horasIndependientes: data.horasIndependientes.present
+          ? data.horasIndependientes.value
+          : this.horasIndependientes,
+      orden: data.orden.present ? data.orden.value : this.orden,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MateriaPensumFila(')
+          ..write('id: $id, ')
+          ..write('pensumId: $pensumId, ')
+          ..write('clave: $clave, ')
+          ..write('codigo: $codigo, ')
+          ..write('nombre: $nombre, ')
+          ..write('nivel: $nivel, ')
+          ..write('creditos: $creditos, ')
+          ..write('area: $area, ')
+          ..write('tipo: $tipo, ')
+          ..write('ciclo: $ciclo, ')
+          ..write('horasPresenciales: $horasPresenciales, ')
+          ..write('horasIndependientes: $horasIndependientes, ')
+          ..write('orden: $orden')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    pensumId,
+    clave,
+    codigo,
+    nombre,
+    nivel,
+    creditos,
+    area,
+    tipo,
+    ciclo,
+    horasPresenciales,
+    horasIndependientes,
+    orden,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MateriaPensumFila &&
+          other.id == this.id &&
+          other.pensumId == this.pensumId &&
+          other.clave == this.clave &&
+          other.codigo == this.codigo &&
+          other.nombre == this.nombre &&
+          other.nivel == this.nivel &&
+          other.creditos == this.creditos &&
+          other.area == this.area &&
+          other.tipo == this.tipo &&
+          other.ciclo == this.ciclo &&
+          other.horasPresenciales == this.horasPresenciales &&
+          other.horasIndependientes == this.horasIndependientes &&
+          other.orden == this.orden);
+}
+
+class MateriasPensumCompanion extends UpdateCompanion<MateriaPensumFila> {
+  final Value<int> id;
+  final Value<int> pensumId;
+  final Value<String> clave;
+  final Value<String?> codigo;
+  final Value<String> nombre;
+  final Value<int?> nivel;
+  final Value<int> creditos;
+  final Value<String> area;
+  final Value<TipoMateriaPensum> tipo;
+  final Value<String> ciclo;
+  final Value<int?> horasPresenciales;
+  final Value<int?> horasIndependientes;
+  final Value<int> orden;
+  const MateriasPensumCompanion({
+    this.id = const Value.absent(),
+    this.pensumId = const Value.absent(),
+    this.clave = const Value.absent(),
+    this.codigo = const Value.absent(),
+    this.nombre = const Value.absent(),
+    this.nivel = const Value.absent(),
+    this.creditos = const Value.absent(),
+    this.area = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.ciclo = const Value.absent(),
+    this.horasPresenciales = const Value.absent(),
+    this.horasIndependientes = const Value.absent(),
+    this.orden = const Value.absent(),
+  });
+  MateriasPensumCompanion.insert({
+    this.id = const Value.absent(),
+    required int pensumId,
+    required String clave,
+    this.codigo = const Value.absent(),
+    required String nombre,
+    this.nivel = const Value.absent(),
+    required int creditos,
+    required String area,
+    required TipoMateriaPensum tipo,
+    required String ciclo,
+    this.horasPresenciales = const Value.absent(),
+    this.horasIndependientes = const Value.absent(),
+    required int orden,
+  }) : pensumId = Value(pensumId),
+       clave = Value(clave),
+       nombre = Value(nombre),
+       creditos = Value(creditos),
+       area = Value(area),
+       tipo = Value(tipo),
+       ciclo = Value(ciclo),
+       orden = Value(orden);
+  static Insertable<MateriaPensumFila> custom({
+    Expression<int>? id,
+    Expression<int>? pensumId,
+    Expression<String>? clave,
+    Expression<String>? codigo,
+    Expression<String>? nombre,
+    Expression<int>? nivel,
+    Expression<int>? creditos,
+    Expression<String>? area,
+    Expression<String>? tipo,
+    Expression<String>? ciclo,
+    Expression<int>? horasPresenciales,
+    Expression<int>? horasIndependientes,
+    Expression<int>? orden,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (pensumId != null) 'pensum_id': pensumId,
+      if (clave != null) 'clave': clave,
+      if (codigo != null) 'codigo': codigo,
+      if (nombre != null) 'nombre': nombre,
+      if (nivel != null) 'nivel': nivel,
+      if (creditos != null) 'creditos': creditos,
+      if (area != null) 'area': area,
+      if (tipo != null) 'tipo': tipo,
+      if (ciclo != null) 'ciclo': ciclo,
+      if (horasPresenciales != null) 'horas_presenciales': horasPresenciales,
+      if (horasIndependientes != null)
+        'horas_independientes': horasIndependientes,
+      if (orden != null) 'orden': orden,
+    });
+  }
+
+  MateriasPensumCompanion copyWith({
+    Value<int>? id,
+    Value<int>? pensumId,
+    Value<String>? clave,
+    Value<String?>? codigo,
+    Value<String>? nombre,
+    Value<int?>? nivel,
+    Value<int>? creditos,
+    Value<String>? area,
+    Value<TipoMateriaPensum>? tipo,
+    Value<String>? ciclo,
+    Value<int?>? horasPresenciales,
+    Value<int?>? horasIndependientes,
+    Value<int>? orden,
+  }) {
+    return MateriasPensumCompanion(
+      id: id ?? this.id,
+      pensumId: pensumId ?? this.pensumId,
+      clave: clave ?? this.clave,
+      codigo: codigo ?? this.codigo,
+      nombre: nombre ?? this.nombre,
+      nivel: nivel ?? this.nivel,
+      creditos: creditos ?? this.creditos,
+      area: area ?? this.area,
+      tipo: tipo ?? this.tipo,
+      ciclo: ciclo ?? this.ciclo,
+      horasPresenciales: horasPresenciales ?? this.horasPresenciales,
+      horasIndependientes: horasIndependientes ?? this.horasIndependientes,
+      orden: orden ?? this.orden,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (pensumId.present) {
+      map['pensum_id'] = Variable<int>(pensumId.value);
+    }
+    if (clave.present) {
+      map['clave'] = Variable<String>(clave.value);
+    }
+    if (codigo.present) {
+      map['codigo'] = Variable<String>(codigo.value);
+    }
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (nivel.present) {
+      map['nivel'] = Variable<int>(nivel.value);
+    }
+    if (creditos.present) {
+      map['creditos'] = Variable<int>(creditos.value);
+    }
+    if (area.present) {
+      map['area'] = Variable<String>(area.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(
+        $MateriasPensumTable.$convertertipo.toSql(tipo.value),
+      );
+    }
+    if (ciclo.present) {
+      map['ciclo'] = Variable<String>(ciclo.value);
+    }
+    if (horasPresenciales.present) {
+      map['horas_presenciales'] = Variable<int>(horasPresenciales.value);
+    }
+    if (horasIndependientes.present) {
+      map['horas_independientes'] = Variable<int>(horasIndependientes.value);
+    }
+    if (orden.present) {
+      map['orden'] = Variable<int>(orden.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MateriasPensumCompanion(')
+          ..write('id: $id, ')
+          ..write('pensumId: $pensumId, ')
+          ..write('clave: $clave, ')
+          ..write('codigo: $codigo, ')
+          ..write('nombre: $nombre, ')
+          ..write('nivel: $nivel, ')
+          ..write('creditos: $creditos, ')
+          ..write('area: $area, ')
+          ..write('tipo: $tipo, ')
+          ..write('ciclo: $ciclo, ')
+          ..write('horasPresenciales: $horasPresenciales, ')
+          ..write('horasIndependientes: $horasIndependientes, ')
+          ..write('orden: $orden')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $MateriasTable extends Materias
     with TableInfo<$MateriasTable, MateriaFila> {
   @override
@@ -1090,6 +2410,20 @@ class $MateriasTable extends Materias
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _materiaPensumIdMeta = const VerificationMeta(
+    'materiaPensumId',
+  );
+  @override
+  late final GeneratedColumn<int> materiaPensumId = GeneratedColumn<int>(
+    'materia_pensum_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES materias_pensum (id) ON DELETE SET NULL',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1101,6 +2435,7 @@ class $MateriasTable extends Materias
     estado,
     fechaCancelacion,
     notaFinal,
+    materiaPensumId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1170,6 +2505,15 @@ class $MateriasTable extends Materias
         notaFinal.isAcceptableOrUnknown(data['nota_final']!, _notaFinalMeta),
       );
     }
+    if (data.containsKey('materia_pensum_id')) {
+      context.handle(
+        _materiaPensumIdMeta,
+        materiaPensumId.isAcceptableOrUnknown(
+          data['materia_pensum_id']!,
+          _materiaPensumIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1217,6 +2561,10 @@ class $MateriasTable extends Materias
         DriftSqlType.int,
         data['${effectivePrefix}nota_final'],
       ),
+      materiaPensumId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}materia_pensum_id'],
+      ),
     );
   }
 
@@ -1241,6 +2589,10 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
 
   /// En centésimas; solo en materias aprobadas o reprobadas.
   final int? notaFinal;
+
+  /// Materia del pensum que se cursa (esquema 6); null = fuera del pensum.
+  /// Si se borra el pensum, queda en null y la materia no se pierde.
+  final int? materiaPensumId;
   const MateriaFila({
     required this.id,
     required this.semestreId,
@@ -1251,6 +2603,7 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
     required this.estado,
     this.fechaCancelacion,
     this.notaFinal,
+    this.materiaPensumId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1272,6 +2625,9 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
     if (!nullToAbsent || notaFinal != null) {
       map['nota_final'] = Variable<int>(notaFinal);
     }
+    if (!nullToAbsent || materiaPensumId != null) {
+      map['materia_pensum_id'] = Variable<int>(materiaPensumId);
+    }
     return map;
   }
 
@@ -1290,6 +2646,9 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
       notaFinal: notaFinal == null && nullToAbsent
           ? const Value.absent()
           : Value(notaFinal),
+      materiaPensumId: materiaPensumId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(materiaPensumId),
     );
   }
 
@@ -1312,6 +2671,7 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
         json['fechaCancelacion'],
       ),
       notaFinal: serializer.fromJson<int?>(json['notaFinal']),
+      materiaPensumId: serializer.fromJson<int?>(json['materiaPensumId']),
     );
   }
   @override
@@ -1329,6 +2689,7 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
       ),
       'fechaCancelacion': serializer.toJson<DateTime?>(fechaCancelacion),
       'notaFinal': serializer.toJson<int?>(notaFinal),
+      'materiaPensumId': serializer.toJson<int?>(materiaPensumId),
     };
   }
 
@@ -1342,6 +2703,7 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
     EstadoMateria? estado,
     Value<DateTime?> fechaCancelacion = const Value.absent(),
     Value<int?> notaFinal = const Value.absent(),
+    Value<int?> materiaPensumId = const Value.absent(),
   }) => MateriaFila(
     id: id ?? this.id,
     semestreId: semestreId ?? this.semestreId,
@@ -1354,6 +2716,9 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
         ? fechaCancelacion.value
         : this.fechaCancelacion,
     notaFinal: notaFinal.present ? notaFinal.value : this.notaFinal,
+    materiaPensumId: materiaPensumId.present
+        ? materiaPensumId.value
+        : this.materiaPensumId,
   );
   MateriaFila copyWithCompanion(MateriasCompanion data) {
     return MateriaFila(
@@ -1370,6 +2735,9 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
           ? data.fechaCancelacion.value
           : this.fechaCancelacion,
       notaFinal: data.notaFinal.present ? data.notaFinal.value : this.notaFinal,
+      materiaPensumId: data.materiaPensumId.present
+          ? data.materiaPensumId.value
+          : this.materiaPensumId,
     );
   }
 
@@ -1384,7 +2752,8 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
           ..write('color: $color, ')
           ..write('estado: $estado, ')
           ..write('fechaCancelacion: $fechaCancelacion, ')
-          ..write('notaFinal: $notaFinal')
+          ..write('notaFinal: $notaFinal, ')
+          ..write('materiaPensumId: $materiaPensumId')
           ..write(')'))
         .toString();
   }
@@ -1400,6 +2769,7 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
     estado,
     fechaCancelacion,
     notaFinal,
+    materiaPensumId,
   );
   @override
   bool operator ==(Object other) =>
@@ -1413,7 +2783,8 @@ class MateriaFila extends DataClass implements Insertable<MateriaFila> {
           other.color == this.color &&
           other.estado == this.estado &&
           other.fechaCancelacion == this.fechaCancelacion &&
-          other.notaFinal == this.notaFinal);
+          other.notaFinal == this.notaFinal &&
+          other.materiaPensumId == this.materiaPensumId);
 }
 
 class MateriasCompanion extends UpdateCompanion<MateriaFila> {
@@ -1426,6 +2797,7 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
   final Value<EstadoMateria> estado;
   final Value<DateTime?> fechaCancelacion;
   final Value<int?> notaFinal;
+  final Value<int?> materiaPensumId;
   const MateriasCompanion({
     this.id = const Value.absent(),
     this.semestreId = const Value.absent(),
@@ -1436,6 +2808,7 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
     this.estado = const Value.absent(),
     this.fechaCancelacion = const Value.absent(),
     this.notaFinal = const Value.absent(),
+    this.materiaPensumId = const Value.absent(),
   });
   MateriasCompanion.insert({
     this.id = const Value.absent(),
@@ -1447,6 +2820,7 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
     required EstadoMateria estado,
     this.fechaCancelacion = const Value.absent(),
     this.notaFinal = const Value.absent(),
+    this.materiaPensumId = const Value.absent(),
   }) : semestreId = Value(semestreId),
        nombre = Value(nombre),
        creditos = Value(creditos),
@@ -1462,6 +2836,7 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
     Expression<String>? estado,
     Expression<DateTime>? fechaCancelacion,
     Expression<int>? notaFinal,
+    Expression<int>? materiaPensumId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1473,6 +2848,7 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
       if (estado != null) 'estado': estado,
       if (fechaCancelacion != null) 'fecha_cancelacion': fechaCancelacion,
       if (notaFinal != null) 'nota_final': notaFinal,
+      if (materiaPensumId != null) 'materia_pensum_id': materiaPensumId,
     });
   }
 
@@ -1486,6 +2862,7 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
     Value<EstadoMateria>? estado,
     Value<DateTime?>? fechaCancelacion,
     Value<int?>? notaFinal,
+    Value<int?>? materiaPensumId,
   }) {
     return MateriasCompanion(
       id: id ?? this.id,
@@ -1497,6 +2874,7 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
       estado: estado ?? this.estado,
       fechaCancelacion: fechaCancelacion ?? this.fechaCancelacion,
       notaFinal: notaFinal ?? this.notaFinal,
+      materiaPensumId: materiaPensumId ?? this.materiaPensumId,
     );
   }
 
@@ -1532,6 +2910,9 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
     if (notaFinal.present) {
       map['nota_final'] = Variable<int>(notaFinal.value);
     }
+    if (materiaPensumId.present) {
+      map['materia_pensum_id'] = Variable<int>(materiaPensumId.value);
+    }
     return map;
   }
 
@@ -1546,7 +2927,8 @@ class MateriasCompanion extends UpdateCompanion<MateriaFila> {
           ..write('color: $color, ')
           ..write('estado: $estado, ')
           ..write('fechaCancelacion: $fechaCancelacion, ')
-          ..write('notaFinal: $notaFinal')
+          ..write('notaFinal: $notaFinal, ')
+          ..write('materiaPensumId: $materiaPensumId')
           ..write(')'))
         .toString();
   }
@@ -3555,6 +4937,8 @@ abstract class _$BaseDatos extends GeneratedDatabase {
   $BaseDatosManager get managers => $BaseDatosManager(this);
   late final $PerfilesTable perfiles = $PerfilesTable(this);
   late final $SemestresTable semestres = $SemestresTable(this);
+  late final $PensumsTable pensums = $PensumsTable(this);
+  late final $MateriasPensumTable materiasPensum = $MateriasPensumTable(this);
   late final $MateriasTable materias = $MateriasTable(this);
   late final $EvaluacionesTable evaluaciones = $EvaluacionesTable(this);
   late final $BloquesHorarioTable bloquesHorario = $BloquesHorarioTable(this);
@@ -3567,6 +4951,8 @@ abstract class _$BaseDatos extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     perfiles,
     semestres,
+    pensums,
+    materiasPensum,
     materias,
     evaluaciones,
     bloquesHorario,
@@ -3577,10 +4963,24 @@ abstract class _$BaseDatos extends GeneratedDatabase {
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'pensums',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('materias_pensum', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'semestres',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('materias', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'materias_pensum',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('materias', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -4220,6 +5620,941 @@ typedef $$SemestresTableProcessedTableManager =
       SemestreFila,
       PrefetchHooks Function({bool materiasRefs})
     >;
+typedef $$PensumsTableCreateCompanionBuilder = PensumsCompanion Function({
+  Value<int> id,
+  required String institucion,
+  required String programa,
+  required String version,
+  Value<String?> fecha,
+  required int formatoVersion,
+  required String ciclos,
+  required String areas,
+  Value<bool> activo,
+});
+typedef $$PensumsTableUpdateCompanionBuilder = PensumsCompanion Function({
+  Value<int> id,
+  Value<String> institucion,
+  Value<String> programa,
+  Value<String> version,
+  Value<String?> fecha,
+  Value<int> formatoVersion,
+  Value<String> ciclos,
+  Value<String> areas,
+  Value<bool> activo,
+});
+
+final class $$PensumsTableReferences
+    extends BaseReferences<_$BaseDatos, $PensumsTable, PensumFila> {
+  $$PensumsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$MateriasPensumTable, List<MateriaPensumFila>>
+  _materiasPensumRefsTable(_$BaseDatos db) => MultiTypedResultKey.fromTable(
+    db.materiasPensum,
+    aliasName: 'pensums__id__materias_pensum__pensum_id',
+  );
+
+  $$MateriasPensumTableProcessedTableManager get materiasPensumRefs {
+    final manager = $$MateriasPensumTableTableManager(
+      $_db,
+      $_db.materiasPensum,
+    ).filter((f) => f.pensumId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_materiasPensumRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PensumsTableFilterComposer
+    extends Composer<_$BaseDatos, $PensumsTable> {
+  $$PensumsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get institucion => $composableBuilder(
+    column: $table.institucion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get programa => $composableBuilder(
+    column: $table.programa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get formatoVersion => $composableBuilder(
+    column: $table.formatoVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ciclos => $composableBuilder(
+    column: $table.ciclos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get areas => $composableBuilder(
+    column: $table.areas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get activo => $composableBuilder(
+    column: $table.activo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> materiasPensumRefs(
+    Expression<bool> Function($$MateriasPensumTableFilterComposer f) f,
+  ) {
+    final $$MateriasPensumTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.materiasPensum,
+      getReferencedColumn: (t) => t.pensumId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasPensumTableFilterComposer(
+            $db: $db,
+            $table: $db.materiasPensum,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PensumsTableOrderingComposer
+    extends Composer<_$BaseDatos, $PensumsTable> {
+  $$PensumsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get institucion => $composableBuilder(
+    column: $table.institucion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get programa => $composableBuilder(
+    column: $table.programa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get formatoVersion => $composableBuilder(
+    column: $table.formatoVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ciclos => $composableBuilder(
+    column: $table.ciclos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get areas => $composableBuilder(
+    column: $table.areas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get activo => $composableBuilder(
+    column: $table.activo,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PensumsTableAnnotationComposer
+    extends Composer<_$BaseDatos, $PensumsTable> {
+  $$PensumsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get institucion => $composableBuilder(
+    column: $table.institucion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get programa =>
+      $composableBuilder(column: $table.programa, builder: (column) => column);
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get fecha =>
+      $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumn<int> get formatoVersion => $composableBuilder(
+    column: $table.formatoVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ciclos =>
+      $composableBuilder(column: $table.ciclos, builder: (column) => column);
+
+  GeneratedColumn<String> get areas =>
+      $composableBuilder(column: $table.areas, builder: (column) => column);
+
+  GeneratedColumn<bool> get activo =>
+      $composableBuilder(column: $table.activo, builder: (column) => column);
+
+  Expression<T> materiasPensumRefs<T extends Object>(
+    Expression<T> Function($$MateriasPensumTableAnnotationComposer a) f,
+  ) {
+    final $$MateriasPensumTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.materiasPensum,
+      getReferencedColumn: (t) => t.pensumId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasPensumTableAnnotationComposer(
+            $db: $db,
+            $table: $db.materiasPensum,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PensumsTableTableManager
+    extends
+        RootTableManager<
+          _$BaseDatos,
+          $PensumsTable,
+          PensumFila,
+          $$PensumsTableFilterComposer,
+          $$PensumsTableOrderingComposer,
+          $$PensumsTableAnnotationComposer,
+          $$PensumsTableCreateCompanionBuilder,
+          $$PensumsTableUpdateCompanionBuilder,
+          (PensumFila, $$PensumsTableReferences),
+          PensumFila,
+          PrefetchHooks Function({bool materiasPensumRefs})
+        > {
+  $$PensumsTableTableManager(_$BaseDatos db, $PensumsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PensumsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PensumsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PensumsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> institucion = const Value.absent(),
+                Value<String> programa = const Value.absent(),
+                Value<String> version = const Value.absent(),
+                Value<String?> fecha = const Value.absent(),
+                Value<int> formatoVersion = const Value.absent(),
+                Value<String> ciclos = const Value.absent(),
+                Value<String> areas = const Value.absent(),
+                Value<bool> activo = const Value.absent(),
+              }) => PensumsCompanion(
+                id: id,
+                institucion: institucion,
+                programa: programa,
+                version: version,
+                fecha: fecha,
+                formatoVersion: formatoVersion,
+                ciclos: ciclos,
+                areas: areas,
+                activo: activo,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String institucion,
+                required String programa,
+                required String version,
+                Value<String?> fecha = const Value.absent(),
+                required int formatoVersion,
+                required String ciclos,
+                required String areas,
+                Value<bool> activo = const Value.absent(),
+              }) => PensumsCompanion.insert(
+                id: id,
+                institucion: institucion,
+                programa: programa,
+                version: version,
+                fecha: fecha,
+                formatoVersion: formatoVersion,
+                ciclos: ciclos,
+                areas: areas,
+                activo: activo,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PensumsTable, PensumFila>(table),
+                  $$PensumsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({materiasPensumRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (materiasPensumRefs) db.materiasPensum,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (materiasPensumRefs)
+                    await $_getPrefetchedDataByColumns<
+                      PensumFila,
+                      $PensumsTable,
+                      MateriaPensumFila,
+                      $MateriasPensumTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PensumsTableReferences
+                          ._materiasPensumRefsTable(db),
+                      managerFromTypedResult: (p0) => $$PensumsTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).materiasPensumRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'pensum_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PensumsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseDatos,
+      $PensumsTable,
+      PensumFila,
+      $$PensumsTableFilterComposer,
+      $$PensumsTableOrderingComposer,
+      $$PensumsTableAnnotationComposer,
+      $$PensumsTableCreateCompanionBuilder,
+      $$PensumsTableUpdateCompanionBuilder,
+      (PensumFila, $$PensumsTableReferences),
+      PensumFila,
+      PrefetchHooks Function({bool materiasPensumRefs})
+    >;
+typedef $$MateriasPensumTableCreateCompanionBuilder =
+    MateriasPensumCompanion Function({
+      Value<int> id,
+      required int pensumId,
+      required String clave,
+      Value<String?> codigo,
+      required String nombre,
+      Value<int?> nivel,
+      required int creditos,
+      required String area,
+      required TipoMateriaPensum tipo,
+      required String ciclo,
+      Value<int?> horasPresenciales,
+      Value<int?> horasIndependientes,
+      required int orden,
+    });
+typedef $$MateriasPensumTableUpdateCompanionBuilder =
+    MateriasPensumCompanion Function({
+      Value<int> id,
+      Value<int> pensumId,
+      Value<String> clave,
+      Value<String?> codigo,
+      Value<String> nombre,
+      Value<int?> nivel,
+      Value<int> creditos,
+      Value<String> area,
+      Value<TipoMateriaPensum> tipo,
+      Value<String> ciclo,
+      Value<int?> horasPresenciales,
+      Value<int?> horasIndependientes,
+      Value<int> orden,
+    });
+
+final class $$MateriasPensumTableReferences
+    extends
+        BaseReferences<_$BaseDatos, $MateriasPensumTable, MateriaPensumFila> {
+  $$MateriasPensumTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PensumsTable _pensumIdTable(_$BaseDatos db) =>
+      db.pensums.createAlias('materias_pensum__pensum_id__pensums__id');
+
+  $$PensumsTableProcessedTableManager get pensumId {
+    final $_column = $_itemColumn<int>('pensum_id')!;
+
+    final manager = $$PensumsTableTableManager(
+      $_db,
+      $_db.pensums,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_pensumIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$MateriasTable, List<MateriaFila>>
+  _materiasRefsTable(_$BaseDatos db) => MultiTypedResultKey.fromTable(
+    db.materias,
+    aliasName: 'materias_pensum__id__materias__materia_pensum_id',
+  );
+
+  $$MateriasTableProcessedTableManager get materiasRefs {
+    final manager = $$MateriasTableTableManager(
+      $_db,
+      $_db.materias,
+    ).filter((f) => f.materiaPensumId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_materiasRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MateriasPensumTableFilterComposer
+    extends Composer<_$BaseDatos, $MateriasPensumTable> {
+  $$MateriasPensumTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clave => $composableBuilder(
+    column: $table.clave,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get codigo => $composableBuilder(
+    column: $table.codigo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get nivel => $composableBuilder(
+    column: $table.nivel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get creditos => $composableBuilder(
+    column: $table.creditos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get area => $composableBuilder(
+    column: $table.area,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TipoMateriaPensum, TipoMateriaPensum, String>
+  get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get ciclo => $composableBuilder(
+    column: $table.ciclo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get horasPresenciales => $composableBuilder(
+    column: $table.horasPresenciales,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get horasIndependientes => $composableBuilder(
+    column: $table.horasIndependientes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orden => $composableBuilder(
+    column: $table.orden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PensumsTableFilterComposer get pensumId {
+    final $$PensumsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pensumId,
+      referencedTable: $db.pensums,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PensumsTableFilterComposer(
+            $db: $db,
+            $table: $db.pensums,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> materiasRefs(
+    Expression<bool> Function($$MateriasTableFilterComposer f) f,
+  ) {
+    final $$MateriasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.materias,
+      getReferencedColumn: (t) => t.materiaPensumId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasTableFilterComposer(
+            $db: $db,
+            $table: $db.materias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MateriasPensumTableOrderingComposer
+    extends Composer<_$BaseDatos, $MateriasPensumTable> {
+  $$MateriasPensumTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clave => $composableBuilder(
+    column: $table.clave,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get codigo => $composableBuilder(
+    column: $table.codigo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get nivel => $composableBuilder(
+    column: $table.nivel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get creditos => $composableBuilder(
+    column: $table.creditos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get area => $composableBuilder(
+    column: $table.area,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ciclo => $composableBuilder(
+    column: $table.ciclo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get horasPresenciales => $composableBuilder(
+    column: $table.horasPresenciales,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get horasIndependientes => $composableBuilder(
+    column: $table.horasIndependientes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orden => $composableBuilder(
+    column: $table.orden,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PensumsTableOrderingComposer get pensumId {
+    final $$PensumsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pensumId,
+      referencedTable: $db.pensums,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PensumsTableOrderingComposer(
+            $db: $db,
+            $table: $db.pensums,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MateriasPensumTableAnnotationComposer
+    extends Composer<_$BaseDatos, $MateriasPensumTable> {
+  $$MateriasPensumTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clave =>
+      $composableBuilder(column: $table.clave, builder: (column) => column);
+
+  GeneratedColumn<String> get codigo =>
+      $composableBuilder(column: $table.codigo, builder: (column) => column);
+
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<int> get nivel =>
+      $composableBuilder(column: $table.nivel, builder: (column) => column);
+
+  GeneratedColumn<int> get creditos =>
+      $composableBuilder(column: $table.creditos, builder: (column) => column);
+
+  GeneratedColumn<String> get area =>
+      $composableBuilder(column: $table.area, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TipoMateriaPensum, String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get ciclo =>
+      $composableBuilder(column: $table.ciclo, builder: (column) => column);
+
+  GeneratedColumn<int> get horasPresenciales => $composableBuilder(
+    column: $table.horasPresenciales,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get horasIndependientes => $composableBuilder(
+    column: $table.horasIndependientes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get orden =>
+      $composableBuilder(column: $table.orden, builder: (column) => column);
+
+  $$PensumsTableAnnotationComposer get pensumId {
+    final $$PensumsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pensumId,
+      referencedTable: $db.pensums,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PensumsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pensums,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> materiasRefs<T extends Object>(
+    Expression<T> Function($$MateriasTableAnnotationComposer a) f,
+  ) {
+    final $$MateriasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.materias,
+      getReferencedColumn: (t) => t.materiaPensumId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.materias,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MateriasPensumTableTableManager
+    extends
+        RootTableManager<
+          _$BaseDatos,
+          $MateriasPensumTable,
+          MateriaPensumFila,
+          $$MateriasPensumTableFilterComposer,
+          $$MateriasPensumTableOrderingComposer,
+          $$MateriasPensumTableAnnotationComposer,
+          $$MateriasPensumTableCreateCompanionBuilder,
+          $$MateriasPensumTableUpdateCompanionBuilder,
+          (MateriaPensumFila, $$MateriasPensumTableReferences),
+          MateriaPensumFila,
+          PrefetchHooks Function({bool pensumId, bool materiasRefs})
+        > {
+  $$MateriasPensumTableTableManager(_$BaseDatos db, $MateriasPensumTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MateriasPensumTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MateriasPensumTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MateriasPensumTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> pensumId = const Value.absent(),
+                Value<String> clave = const Value.absent(),
+                Value<String?> codigo = const Value.absent(),
+                Value<String> nombre = const Value.absent(),
+                Value<int?> nivel = const Value.absent(),
+                Value<int> creditos = const Value.absent(),
+                Value<String> area = const Value.absent(),
+                Value<TipoMateriaPensum> tipo = const Value.absent(),
+                Value<String> ciclo = const Value.absent(),
+                Value<int?> horasPresenciales = const Value.absent(),
+                Value<int?> horasIndependientes = const Value.absent(),
+                Value<int> orden = const Value.absent(),
+              }) => MateriasPensumCompanion(
+                id: id,
+                pensumId: pensumId,
+                clave: clave,
+                codigo: codigo,
+                nombre: nombre,
+                nivel: nivel,
+                creditos: creditos,
+                area: area,
+                tipo: tipo,
+                ciclo: ciclo,
+                horasPresenciales: horasPresenciales,
+                horasIndependientes: horasIndependientes,
+                orden: orden,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int pensumId,
+                required String clave,
+                Value<String?> codigo = const Value.absent(),
+                required String nombre,
+                Value<int?> nivel = const Value.absent(),
+                required int creditos,
+                required String area,
+                required TipoMateriaPensum tipo,
+                required String ciclo,
+                Value<int?> horasPresenciales = const Value.absent(),
+                Value<int?> horasIndependientes = const Value.absent(),
+                required int orden,
+              }) => MateriasPensumCompanion.insert(
+                id: id,
+                pensumId: pensumId,
+                clave: clave,
+                codigo: codigo,
+                nombre: nombre,
+                nivel: nivel,
+                creditos: creditos,
+                area: area,
+                tipo: tipo,
+                ciclo: ciclo,
+                horasPresenciales: horasPresenciales,
+                horasIndependientes: horasIndependientes,
+                orden: orden,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MateriasPensumTable, MateriaPensumFila>(table),
+                  $$MateriasPensumTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({pensumId = false, materiasRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (materiasRefs) db.materias],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (pensumId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.pensumId,
+                        referencedTable: $$MateriasPensumTableReferences
+                            ._pensumIdTable(db),
+                        referencedColumn: $$MateriasPensumTableReferences
+                            ._pensumIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (materiasRefs)
+                    await $_getPrefetchedDataByColumns<
+                      MateriaPensumFila,
+                      $MateriasPensumTable,
+                      MateriaFila,
+                      $MateriasTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$MateriasPensumTableReferences
+                          ._materiasRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$MateriasPensumTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).materiasRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'materia_pensum_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MateriasPensumTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseDatos,
+      $MateriasPensumTable,
+      MateriaPensumFila,
+      $$MateriasPensumTableFilterComposer,
+      $$MateriasPensumTableOrderingComposer,
+      $$MateriasPensumTableAnnotationComposer,
+      $$MateriasPensumTableCreateCompanionBuilder,
+      $$MateriasPensumTableUpdateCompanionBuilder,
+      (MateriaPensumFila, $$MateriasPensumTableReferences),
+      MateriaPensumFila,
+      PrefetchHooks Function({bool pensumId, bool materiasRefs})
+    >;
 typedef $$MateriasTableCreateCompanionBuilder = MateriasCompanion Function({
   Value<int> id,
   required int semestreId,
@@ -4230,6 +6565,7 @@ typedef $$MateriasTableCreateCompanionBuilder = MateriasCompanion Function({
   required EstadoMateria estado,
   Value<DateTime?> fechaCancelacion,
   Value<int?> notaFinal,
+  Value<int?> materiaPensumId,
 });
 typedef $$MateriasTableUpdateCompanionBuilder = MateriasCompanion Function({
   Value<int> id,
@@ -4241,6 +6577,7 @@ typedef $$MateriasTableUpdateCompanionBuilder = MateriasCompanion Function({
   Value<EstadoMateria> estado,
   Value<DateTime?> fechaCancelacion,
   Value<int?> notaFinal,
+  Value<int?> materiaPensumId,
 });
 
 final class $$MateriasTableReferences
@@ -4258,6 +6595,24 @@ final class $$MateriasTableReferences
       $_db.semestres,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_semestreIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MateriasPensumTable _materiaPensumIdTable(_$BaseDatos db) => db
+      .materiasPensum
+      .createAlias('materias__materia_pensum_id__materias_pensum__id');
+
+  $$MateriasPensumTableProcessedTableManager? get materiaPensumId {
+    final $_column = $_itemColumn<int>('materia_pensum_id');
+    if ($_column == null) return null;
+    final manager = $$MateriasPensumTableTableManager(
+      $_db,
+      $_db.materiasPensum,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_materiaPensumIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -4383,6 +6738,29 @@ class $$MateriasTableFilterComposer
           }) => $$SemestresTableFilterComposer(
             $db: $db,
             $table: $db.semestres,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MateriasPensumTableFilterComposer get materiaPensumId {
+    final $$MateriasPensumTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.materiaPensumId,
+      referencedTable: $db.materiasPensum,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasPensumTableFilterComposer(
+            $db: $db,
+            $table: $db.materiasPensum,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4539,6 +6917,29 @@ class $$MateriasTableOrderingComposer
     );
     return composer;
   }
+
+  $$MateriasPensumTableOrderingComposer get materiaPensumId {
+    final $$MateriasPensumTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.materiaPensumId,
+      referencedTable: $db.materiasPensum,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasPensumTableOrderingComposer(
+            $db: $db,
+            $table: $db.materiasPensum,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$MateriasTableAnnotationComposer
@@ -4590,6 +6991,29 @@ class $$MateriasTableAnnotationComposer
           }) => $$SemestresTableAnnotationComposer(
             $db: $db,
             $table: $db.semestres,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MateriasPensumTableAnnotationComposer get materiaPensumId {
+    final $$MateriasPensumTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.materiaPensumId,
+      referencedTable: $db.materiasPensum,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MateriasPensumTableAnnotationComposer(
+            $db: $db,
+            $table: $db.materiasPensum,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4690,6 +7114,7 @@ class $$MateriasTableTableManager
           MateriaFila,
           PrefetchHooks Function({
             bool semestreId,
+            bool materiaPensumId,
             bool evaluacionesRefs,
             bool bloquesHorarioRefs,
             bool tareasEventosRefs,
@@ -4717,6 +7142,7 @@ class $$MateriasTableTableManager
                 Value<EstadoMateria> estado = const Value.absent(),
                 Value<DateTime?> fechaCancelacion = const Value.absent(),
                 Value<int?> notaFinal = const Value.absent(),
+                Value<int?> materiaPensumId = const Value.absent(),
               }) => MateriasCompanion(
                 id: id,
                 semestreId: semestreId,
@@ -4727,6 +7153,7 @@ class $$MateriasTableTableManager
                 estado: estado,
                 fechaCancelacion: fechaCancelacion,
                 notaFinal: notaFinal,
+                materiaPensumId: materiaPensumId,
               ),
           createCompanionCallback:
               ({
@@ -4739,6 +7166,7 @@ class $$MateriasTableTableManager
                 required EstadoMateria estado,
                 Value<DateTime?> fechaCancelacion = const Value.absent(),
                 Value<int?> notaFinal = const Value.absent(),
+                Value<int?> materiaPensumId = const Value.absent(),
               }) => MateriasCompanion.insert(
                 id: id,
                 semestreId: semestreId,
@@ -4749,6 +7177,7 @@ class $$MateriasTableTableManager
                 estado: estado,
                 fechaCancelacion: fechaCancelacion,
                 notaFinal: notaFinal,
+                materiaPensumId: materiaPensumId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -4761,6 +7190,7 @@ class $$MateriasTableTableManager
           prefetchHooksCallback:
               ({
                 semestreId = false,
+                materiaPensumId = false,
                 evaluacionesRefs = false,
                 bloquesHorarioRefs = false,
                 tareasEventosRefs = false,
@@ -4796,6 +7226,17 @@ class $$MateriasTableTableManager
                                 ._semestreIdTable(db),
                             referencedColumn: $$MateriasTableReferences
                                 ._semestreIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (materiaPensumId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.materiaPensumId,
+                            referencedTable: $$MateriasTableReferences
+                                ._materiaPensumIdTable(db),
+                            referencedColumn: $$MateriasTableReferences
+                                ._materiaPensumIdTable(db)
                                 .id,
                           ) as T;
                         }
@@ -4886,6 +7327,7 @@ typedef $$MateriasTableProcessedTableManager =
       MateriaFila,
       PrefetchHooks Function({
         bool semestreId,
+        bool materiaPensumId,
         bool evaluacionesRefs,
         bool bloquesHorarioRefs,
         bool tareasEventosRefs,
@@ -6636,6 +9078,10 @@ class $BaseDatosManager {
       $$PerfilesTableTableManager(_db, _db.perfiles);
   $$SemestresTableTableManager get semestres =>
       $$SemestresTableTableManager(_db, _db.semestres);
+  $$PensumsTableTableManager get pensums =>
+      $$PensumsTableTableManager(_db, _db.pensums);
+  $$MateriasPensumTableTableManager get materiasPensum =>
+      $$MateriasPensumTableTableManager(_db, _db.materiasPensum);
   $$MateriasTableTableManager get materias =>
       $$MateriasTableTableManager(_db, _db.materias);
   $$EvaluacionesTableTableManager get evaluaciones =>

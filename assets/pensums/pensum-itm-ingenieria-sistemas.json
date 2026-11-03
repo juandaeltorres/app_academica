@@ -1,0 +1,1138 @@
+{
+  "formatoVersion": 1,
+  "institucion": "Instituto Tecnológico Metropolitano (ITM)",
+  "programa": "Ingeniería de Sistemas",
+  "pensum": "4",
+  "fecha": "2018-11-30",
+  "escalaSugerida": {
+    "notaMinima": 0.0,
+    "notaMaxima": 5.0,
+    "notaAprobatoria": 3.0,
+    "decimales": 1,
+    "modoRedondeo": "redondear",
+    "redondearIntermedias": true
+  },
+  "areas": [
+    {
+      "id": "CB",
+      "nombre": "Ciencias Básicas"
+    },
+    {
+      "id": "CBTI",
+      "nombre": "Ciencias Básicas Tecnología - Ingeniería"
+    },
+    {
+      "id": "FP",
+      "nombre": "Formación Profesional"
+    },
+    {
+      "id": "FC",
+      "nombre": "Formación Complementaria"
+    }
+  ],
+  "ciclos": [
+    {
+      "id": "TEC",
+      "nombre": "Tecnología en Desarrollo de Software",
+      "pensum": "1",
+      "creditosTotales": 92,
+      "incluye": [
+        "TEC"
+      ]
+    },
+    {
+      "id": "ING",
+      "nombre": "Ingeniería de Sistemas",
+      "pensum": "4",
+      "creditosTotales": 169,
+      "incluye": [
+        "TEC",
+        "ING"
+      ]
+    }
+  ],
+  "advertencias": [
+    "Los códigos de las materias no vienen en el PDF.",
+    "Los prerrequisitos se leyeron de las flechas del PDF y deben verificarse; solo el de Ecuaciones Diferenciales está escrito explícitamente.",
+    "No se identificaron correquisitos con certeza."
+  ],
+  "materias": [
+    {
+      "id": "matematicas-basicas",
+      "codigo": null,
+      "nombre": "Matemáticas Básicas",
+      "nivel": 1,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "geometria-vectorial",
+      "codigo": null,
+      "nombre": "Geometría Vectorial y Analítica",
+      "nivel": 1,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "habilidades-comunicativas",
+      "codigo": null,
+      "nombre": "Habilidades Comunicativas",
+      "nivel": 1,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 2,
+        "tpt": 64,
+        "tit": 32
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "intro-informatica",
+      "codigo": null,
+      "nombre": "Introducción a la Informática",
+      "nivel": 1,
+      "creditos": 3,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "intro-formacion-profesional",
+      "codigo": null,
+      "nombre": "Introducción a la Formación Profesional",
+      "nivel": 1,
+      "creditos": 2,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "calculo-diferencial",
+      "codigo": null,
+      "nombre": "Cálculo Diferencial",
+      "nivel": 2,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "matematicas-basicas"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "algebra-lineal",
+      "codigo": null,
+      "nombre": "Álgebra Lineal",
+      "nivel": 2,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "geometria-vectorial"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "matematicas-informatica",
+      "codigo": null,
+      "nombre": "Matemáticas para la Informática",
+      "nivel": 2,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "matematicas-basicas"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "logica-programacion",
+      "codigo": null,
+      "nombre": "Lógica de Programación y Laboratorio",
+      "nivel": 2,
+      "creditos": 5,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 6,
+        "tis": 9,
+        "tpt": 96,
+        "tit": 144
+      },
+      "prerrequisitos": [
+        "intro-informatica"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "electiva-1",
+      "codigo": null,
+      "nombre": "Electiva I",
+      "nivel": 2,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "electiva",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "calculo-integral",
+      "codigo": null,
+      "nombre": "Cálculo Integral",
+      "nivel": 3,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "calculo-diferencial"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "fisica-mecanica",
+      "codigo": null,
+      "nombre": "Física Mecánica y Laboratorio",
+      "nivel": 3,
+      "creditos": 5,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 6,
+        "tis": 9,
+        "tpt": 96,
+        "tit": 144
+      },
+      "prerrequisitos": [
+        "calculo-diferencial"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "estructura-datos",
+      "codigo": null,
+      "nombre": "Estructura de Datos",
+      "nivel": 3,
+      "creditos": 5,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 6,
+        "tis": 9,
+        "tpt": 96,
+        "tit": 144
+      },
+      "prerrequisitos": [
+        "logica-programacion"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "fundamentos-bd",
+      "codigo": null,
+      "nombre": "Fundamentos y Diseño de Bases de Datos",
+      "nivel": 3,
+      "creditos": 2,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [
+        "logica-programacion"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "fundamentacion-ambiental",
+      "codigo": null,
+      "nombre": "Fundamentación Ambiental",
+      "nivel": 3,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "estadistica-general",
+      "codigo": null,
+      "nombre": "Estadística General",
+      "nivel": 4,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "calculo-integral"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "programacion-software",
+      "codigo": null,
+      "nombre": "Programación de Software",
+      "nivel": 4,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "estructura-datos"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "cts",
+      "codigo": null,
+      "nombre": "Ciencia, Tecnología y Sociedad - CTS",
+      "nivel": 4,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "definicion-requisitos",
+      "codigo": null,
+      "nombre": "Definición y Análisis de Requisitos",
+      "nivel": 4,
+      "creditos": 2,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "desarrollo-bd",
+      "codigo": null,
+      "nombre": "Desarrollo de Bases de Datos",
+      "nivel": 4,
+      "creditos": 2,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 2,
+        "tpt": 64,
+        "tit": 32
+      },
+      "prerrequisitos": [
+        "fundamentos-bd"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "ingles-1",
+      "codigo": null,
+      "nombre": "Inglés I",
+      "nivel": 4,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 2,
+        "tpt": 64,
+        "tit": 32
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "aplicaciones-web",
+      "codigo": null,
+      "nombre": "Aplicaciones y Servicios Web",
+      "nivel": 5,
+      "creditos": 2,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [
+        "programacion-software"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "trabajo-grado-tecnologia",
+      "codigo": null,
+      "nombre": "Trabajo de Grado - Tecnología",
+      "nivel": 5,
+      "creditos": 8,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 22,
+        "tpt": 32,
+        "tit": 352
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "redes-lan",
+      "codigo": null,
+      "nombre": "Redes LAN",
+      "nivel": 5,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "diseno-si",
+      "codigo": null,
+      "nombre": "Diseño de Sistemas de Información",
+      "nivel": 5,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "ingles-2",
+      "codigo": null,
+      "nombre": "Inglés II",
+      "nivel": 5,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 2,
+        "tpt": 64,
+        "tit": 32
+      },
+      "prerrequisitos": [
+        "ingles-1"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "formulacion-proyectos",
+      "codigo": null,
+      "nombre": "Formulación y Evaluación de Proyectos",
+      "nivel": 6,
+      "creditos": 3,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "administracion-si",
+      "codigo": null,
+      "nombre": "Administración de Sistemas de Información",
+      "nivel": 6,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "pruebas-calidad",
+      "codigo": null,
+      "nombre": "Pruebas y Calidad de Software",
+      "nivel": 6,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "aplicaciones-web"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "metodologias-si",
+      "codigo": null,
+      "nombre": "Metodologías de Desarrollo de SI",
+      "nivel": 6,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "diseno-si"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "optativa-1",
+      "codigo": null,
+      "nombre": "Optativa I",
+      "nivel": 6,
+      "creditos": 2,
+      "area": "FP",
+      "tipo": "optativa",
+      "ciclo": "TEC",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "ecuaciones-diferenciales",
+      "codigo": null,
+      "nombre": "Ecuaciones Diferenciales",
+      "nivel": null,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "propedeutica",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "algebra-lineal",
+        "calculo-integral"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "teoria-sistemas",
+      "codigo": null,
+      "nombre": "Teoría de Sistemas",
+      "nivel": null,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "propedeutica",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "ingles-3",
+      "codigo": null,
+      "nombre": "Inglés III",
+      "nivel": null,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "propedeutica",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 2,
+        "tpt": 64,
+        "tit": 32
+      },
+      "prerrequisitos": [
+        "ingles-2"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "fisica-campos",
+      "codigo": null,
+      "nombre": "Física de Campos y Laboratorio",
+      "nivel": null,
+      "creditos": 5,
+      "area": "CB",
+      "tipo": "propedeutica",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 6,
+        "tis": 9,
+        "tpt": 96,
+        "tit": 144
+      },
+      "prerrequisitos": [
+        "fisica-mecanica"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "metodos-numericos",
+      "codigo": null,
+      "nombre": "Métodos Numéricos",
+      "nivel": 7,
+      "creditos": 3,
+      "area": "CB",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "ecuaciones-diferenciales"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "analisis-algoritmos",
+      "codigo": null,
+      "nombre": "Análisis de Algoritmos",
+      "nivel": 7,
+      "creditos": 3,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "administracion-bd",
+      "codigo": null,
+      "nombre": "Administración de Bases de Datos",
+      "nivel": 7,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "aprendizaje-computacional",
+      "codigo": null,
+      "nombre": "Aprendizaje Computacional",
+      "nivel": 7,
+      "creditos": 3,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "ingles-4",
+      "codigo": null,
+      "nombre": "Inglés IV",
+      "nivel": 7,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 2,
+        "tpt": 64,
+        "tit": 32
+      },
+      "prerrequisitos": [
+        "ingles-3"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "optimizacion",
+      "codigo": null,
+      "nombre": "Optimización",
+      "nivel": 8,
+      "creditos": 3,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "metodos-numericos"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "matematicas-informatica-avanzada",
+      "codigo": null,
+      "nombre": "Matemáticas para la Informática Avanzada",
+      "nivel": 8,
+      "creditos": 3,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "seminario-investigacion",
+      "codigo": null,
+      "nombre": "Seminario de Investigación",
+      "nivel": 8,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "programacion-distribuida",
+      "codigo": null,
+      "nombre": "Programación Distribuida",
+      "nivel": 8,
+      "creditos": 3,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "inteligencia-negocios",
+      "codigo": null,
+      "nombre": "Inteligencia de Negocios",
+      "nivel": 8,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "sistemas-operativos",
+      "codigo": null,
+      "nombre": "Sistemas Operativos",
+      "nivel": 8,
+      "creditos": 2,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "investigacion-operaciones",
+      "codigo": null,
+      "nombre": "Investigación de Operaciones",
+      "nivel": 9,
+      "creditos": 3,
+      "area": "CBTI",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "optimizacion"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "arquitectura-computadores",
+      "codigo": null,
+      "nombre": "Arquitectura de Computadores",
+      "nivel": 9,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "trabajo-grado-ingenieria",
+      "codigo": null,
+      "nombre": "Trabajo de Grado - Ingeniería",
+      "nivel": 9,
+      "creditos": 8,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 2,
+        "tis": 22,
+        "tpt": 32,
+        "tit": 352
+      },
+      "prerrequisitos": [
+        "seminario-investigacion"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "analisis-datos",
+      "codigo": null,
+      "nombre": "Análisis de Datos",
+      "nivel": 9,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "optativa-2",
+      "codigo": null,
+      "nombre": "Optativa II",
+      "nivel": 9,
+      "creditos": 2,
+      "area": "FP",
+      "tipo": "optativa",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "modelado-simulacion",
+      "codigo": null,
+      "nombre": "Modelado y Simulación",
+      "nivel": 10,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "investigacion-operaciones"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "compiladores",
+      "codigo": null,
+      "nombre": "Compiladores",
+      "nivel": 10,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [
+        "arquitectura-computadores"
+      ],
+      "correquisitos": []
+    },
+    {
+      "id": "gestion-proyectos",
+      "codigo": null,
+      "nombre": "Gestión de Proyectos",
+      "nivel": 10,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "arquitecturas-software",
+      "codigo": null,
+      "nombre": "Arquitecturas de Software",
+      "nivel": 10,
+      "creditos": 3,
+      "area": "FP",
+      "tipo": "obligatoria",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 4,
+        "tis": 5,
+        "tpt": 64,
+        "tit": 80
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "optativa-3",
+      "codigo": null,
+      "nombre": "Optativa III",
+      "nivel": 10,
+      "creditos": 2,
+      "area": "FP",
+      "tipo": "optativa",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    },
+    {
+      "id": "electiva-2",
+      "codigo": null,
+      "nombre": "Electiva II",
+      "nivel": 10,
+      "creditos": 2,
+      "area": "FC",
+      "tipo": "electiva",
+      "ciclo": "ING",
+      "horas": {
+        "tps": 2,
+        "tis": 4,
+        "tpt": 32,
+        "tit": 64
+      },
+      "prerrequisitos": [],
+      "correquisitos": []
+    }
+  ]
+}

@@ -4,8 +4,11 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../dominio/bloque_horario.dart';
 import '../dominio/configuracion_escala.dart';
 import '../dominio/evaluacion.dart';
+import '../dominio/historial.dart';
 import '../dominio/horario.dart';
 import '../dominio/materia.dart';
+import '../dominio/matricula.dart';
+import '../dominio/pensum.dart';
 import '../dominio/perfil.dart';
 import '../dominio/recordatorio.dart';
 import '../dominio/redondeo.dart';
@@ -57,6 +60,59 @@ class Materias extends Table {
 
   /// En centésimas; solo en materias aprobadas o reprobadas.
   IntColumn get notaFinal => integer().nullable()();
+
+  /// Materia del pensum que se cursa (esquema 6); null = fuera del pensum.
+  /// Si se borra el pensum, queda en null y la materia no se pierde.
+  IntColumn get materiaPensumId => integer()
+      .nullable()
+      .references(MateriasPensum, #id, onDelete: KeyAction.setNull)();
+}
+
+/// Un pensum importado (esquema 6, D-010). Ciclos y áreas van como texto
+/// JSON; se leen con `ciclosDesdeJson` y `areasDesdeJson`.
+@DataClassName('PensumFila')
+class Pensums extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get institucion => text()();
+  TextColumn get programa => text()();
+  TextColumn get version => text()();
+  TextColumn get fecha => text().nullable()();
+  IntColumn get formatoVersion => integer()();
+  TextColumn get ciclos => text()();
+  TextColumn get areas => text()();
+  BoolColumn get activo => boolean().withDefault(const Constant(false))();
+}
+
+/// Una materia de un pensum (esquema 6). `clave` es el id del JSON y no se
+/// repite dentro del mismo pensum. Sin prerrequisitos ni correquisitos
+/// (D-029). Se borra si se borra su pensum.
+@DataClassName('MateriaPensumFila')
+class MateriasPensum extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get pensumId => integer()
+      .references(Pensums, #id, onDelete: KeyAction.cascade)();
+  TextColumn get clave => text()();
+  TextColumn get codigo => text().nullable()();
+  TextColumn get nombre => text()();
+
+  /// null en las propedéuticas.
+  IntColumn get nivel => integer().nullable()();
+  IntColumn get creditos => integer()();
+  TextColumn get area => text()();
+  TextColumn get tipo => textEnum<TipoMateriaPensum>()();
+  TextColumn get ciclo => text()();
+
+  /// Semanales (`tps` y `tis` en el JSON del ITM).
+  IntColumn get horasPresenciales => integer().nullable()();
+  IntColumn get horasIndependientes => integer().nullable()();
+
+  /// Posición en el archivo, para listar igual que la malla.
+  IntColumn get orden => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {pensumId, clave},
+      ];
 }
 
 @DataClassName('EvaluacionFila')
@@ -150,6 +206,8 @@ class Recordatorios extends Table {
 @DriftDatabase(tables: [
   Perfiles,
   Semestres,
+  Pensums,
+  MateriasPensum,
   Materias,
   Evaluaciones,
   BloquesHorario,
@@ -162,9 +220,10 @@ class BaseDatos extends _$BaseDatos {
 
   /// 1: perfil y escala. 2: semestres y materias. 3: evaluaciones.
   /// 4: bloques de horario. 5: tareas, recordatorios, y hora y modo de
-  /// avisos en las evaluaciones.
+  /// avisos en las evaluaciones. 6: pensums, sus materias y el vínculo de
+  /// cada materia con su materia del pensum.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -193,6 +252,16 @@ class BaseDatos extends _$BaseDatos {
             await m.createTable(tareasEventos);
             await m.createTable(recordatorios);
             await _insertarRecordatoriosPorDefecto();
+          }
+          if (from < 6) {
+            await m.createTable(pensums);
+            await m.createTable(materiasPensum);
+            // Misma trampa del esquema 5: si venía de antes del 2,
+            // createTable(materias) ya la creó con la columna nueva.
+            // Las materias que ya existen quedan sin vínculo (null).
+            if (from >= 2) {
+              await m.addColumn(materias, materias.materiaPensumId);
+            }
           }
         },
         beforeOpen: (details) async {
@@ -316,6 +385,7 @@ class BaseDatos extends _$BaseDatos {
         estado: f.estado,
         fechaCancelacion: f.fechaCancelacion,
         notaFinal: f.notaFinal,
+        materiaPensumId: f.materiaPensumId,
       );
 
   Stream<List<Materia>> observarMaterias(int semestreId) {
@@ -340,6 +410,9 @@ class BaseDatos extends _$BaseDatos {
   }
 
   /// Crea o actualiza. Devuelve el id de la materia.
+  /// Al crear guarda su vínculo con el pensum; al actualizar no lo toca
+  /// (para eso está [vincularMateria]), así un formulario que no conoce el
+  /// vínculo no lo borra sin querer.
   Future<int> guardarMateria(Materia m) async {
     final datos = MateriasCompanion(
       semestreId: Value(m.semestreId),
@@ -352,13 +425,344 @@ class BaseDatos extends _$BaseDatos {
       notaFinal: Value(m.notaFinal),
     );
     final id = m.id;
-    if (id == null) return into(materias).insert(datos);
+    if (id == null) {
+      return into(materias).insert(
+        datos.copyWith(materiaPensumId: Value(m.materiaPensumId)),
+      );
+    }
     await (update(materias)..where((t) => t.id.equals(id))).write(datos);
     return id;
   }
 
+  /// Vincula una materia con su materia del pensum (o la desvincula con
+  /// null). Es lo único que cambia el vínculo de una materia ya guardada.
+  Future<void> vincularMateria(int materiaId, int? materiaPensumId) async {
+    await (update(materias)..where((t) => t.id.equals(materiaId)))
+        .write(MateriasCompanion(materiaPensumId: Value(materiaPensumId)));
+  }
+
   Future<void> eliminarMateria(int id) async {
     await (delete(materias)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ---------------------------------------------------------------- Pensum
+
+  static Pensum _aPensum(PensumFila f) => Pensum(
+        id: f.id,
+        institucion: f.institucion,
+        programa: f.programa,
+        version: f.version,
+        fecha: f.fecha,
+        formatoVersion: f.formatoVersion,
+        ciclos: ciclosDesdeJson(f.ciclos),
+        areas: areasDesdeJson(f.areas),
+        activo: f.activo,
+      );
+
+  static MateriaPensum _aMateriaPensum(MateriaPensumFila f) => MateriaPensum(
+        id: f.id,
+        pensumId: f.pensumId,
+        clave: f.clave,
+        codigo: f.codigo,
+        nombre: f.nombre,
+        nivel: f.nivel,
+        creditos: f.creditos,
+        area: f.area,
+        tipo: f.tipo,
+        ciclo: f.ciclo,
+        horasPresenciales: f.horasPresenciales,
+        horasIndependientes: f.horasIndependientes,
+        orden: f.orden,
+      );
+
+  static MateriasPensumCompanion _datosMateriaPensum(
+    int pensumId,
+    MateriaPensum m,
+  ) =>
+      MateriasPensumCompanion(
+        pensumId: Value(pensumId),
+        clave: Value(m.clave),
+        codigo: Value(m.codigo),
+        nombre: Value(m.nombre.trim()),
+        nivel: Value(m.nivel),
+        creditos: Value(m.creditos),
+        area: Value(m.area),
+        tipo: Value(m.tipo),
+        ciclo: Value(m.ciclo),
+        horasPresenciales: Value(m.horasPresenciales),
+        horasIndependientes: Value(m.horasIndependientes),
+        orden: Value(m.orden),
+      );
+
+  /// true si ya hay algún pensum guardado.
+  Future<bool> hayPensum() async {
+    final fila = await (select(pensums)..limit(1)).getSingleOrNull();
+    return fila != null;
+  }
+
+  /// El pensum activo; null si no hay ninguno.
+  Stream<Pensum?> observarPensumActivo() {
+    final consulta = select(pensums)
+      ..where((t) => t.activo.equals(true))
+      ..limit(1);
+    return consulta
+        .watchSingleOrNull()
+        .map((fila) => fila == null ? null : _aPensum(fila));
+  }
+
+  /// Las materias de un pensum, en el orden del archivo.
+  Stream<List<MateriaPensum>> observarMateriasPensum(int pensumId) {
+    final consulta = select(materiasPensum)
+      ..where((t) => t.pensumId.equals(pensumId))
+      ..orderBy([(t) => OrderingTerm.asc(t.orden)]);
+    return consulta
+        .watch()
+        .map((filas) => filas.map(_aMateriaPensum).toList());
+  }
+
+  /// Guarda un pensum ya validado (`leerPensumJson`) y lo deja activo.
+  /// Si ya existe uno con la misma institución, programa y versión, solo
+  /// agrega las materias que le falten: las que ya están no se tocan, para
+  /// no perder correcciones del formulario ni vínculos. Todo o nada.
+  /// Devuelve el id del pensum.
+  Future<int> importarPensum(PensumImportado datos) {
+    final p = datos.pensum;
+    return transaction(() async {
+      final existente = await (select(pensums)
+            ..where((t) =>
+                t.institucion.equals(p.institucion) &
+                t.programa.equals(p.programa) &
+                t.version.equals(p.version)))
+          .getSingleOrNull();
+      await update(pensums)
+          .write(const PensumsCompanion(activo: Value(false)));
+
+      final int id;
+      if (existente == null) {
+        id = await into(pensums).insert(PensumsCompanion(
+          institucion: Value(p.institucion),
+          programa: Value(p.programa),
+          version: Value(p.version),
+          fecha: Value(p.fecha),
+          formatoVersion: Value(p.formatoVersion),
+          ciclos: Value(ciclosAJson(p.ciclos)),
+          areas: Value(areasAJson(p.areas)),
+          activo: const Value(true),
+        ));
+      } else {
+        id = existente.id;
+        await (update(pensums)..where((t) => t.id.equals(id)))
+            .write(const PensumsCompanion(activo: Value(true)));
+      }
+
+      final yaEstan = {
+        for (final f in await (select(materiasPensum)
+              ..where((t) => t.pensumId.equals(id)))
+            .get())
+          f.clave,
+      };
+      await batch((b) {
+        b.insertAll(materiasPensum, [
+          for (final m in datos.materias)
+            if (!yaEstan.contains(m.clave)) _datosMateriaPensum(id, m),
+        ]);
+      });
+      return id;
+    });
+  }
+
+  /// Corrige el código o el nombre de una materia del pensum (null = no
+  /// cambia). Lo usan la carga de la hoja de vida y el formulario.
+  Future<void> actualizarMateriaPensum(
+    int id, {
+    String? codigo,
+    String? nombre,
+  }) async {
+    await (update(materiasPensum)..where((t) => t.id.equals(id))).write(
+      MateriasPensumCompanion(
+        codigo: codigo == null ? const Value.absent() : Value(codigo),
+        nombre: nombre == null ? const Value.absent() : Value(nombre.trim()),
+      ),
+    );
+  }
+
+  /// Guarda lo que se corrige en el formulario de una materia del pensum:
+  /// nombre, código, créditos y nivel (punto 4). No toca las materias
+  /// cursadas vinculadas: cada intento conserva sus créditos.
+  Future<void> guardarMateriaPensum(MateriaPensum m) async {
+    await (update(materiasPensum)..where((t) => t.id.equals(m.id!))).write(
+      MateriasPensumCompanion(
+        nombre: Value(m.nombre.trim()),
+        codigo: Value(m.codigo),
+        creditos: Value(m.creditos),
+        nivel: Value(m.nivel),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------- Historial previo
+
+  /// Aplica el plan de la hoja de vida (`planCarga`) todo o nada:
+  /// corrige el pensum, renombra y crea semestres, crea las materias ya
+  /// cursadas (cerradas con su nota final) y vincula, corrige o crea las
+  /// del semestre actual con sus notas. Las materias nuevas toman colores
+  /// de [colores], rotando según cuántas tiene su semestre.
+  Future<void> aplicarCarga(PlanCarga plan, {required List<int> colores}) {
+    return transaction(() async {
+      for (final c in plan.pensum) {
+        await actualizarMateriaPensum(c.materia.id!,
+            codigo: c.codigo, nombre: c.nombre);
+      }
+
+      final renombrar = plan.renombrarSemestre;
+      if (renombrar != null) {
+        final (semestre, nombre) = renombrar;
+        await (update(semestres)..where((t) => t.id.equals(semestre.id!)))
+            .write(SemestresCompanion(nombre: Value(nombre)));
+      }
+
+      Future<int> idDeSemestre(String nombre) async {
+        final fila = await (select(semestres)
+              ..where((t) => t.nombre.equals(nombre))
+              ..limit(1))
+            .getSingleOrNull();
+        if (fila != null) return fila.id;
+        return into(semestres).insert(SemestresCompanion(
+          nombre: Value(nombre),
+          activo: const Value(false),
+        ));
+      }
+
+      Future<int> color(int semestreId) async {
+        final cuantas = await (select(materias)
+              ..where((t) => t.semestreId.equals(semestreId)))
+            .get();
+        return colores[cuantas.length % colores.length];
+      }
+
+      /// Deja el horario de la materia exactamente como [clases].
+      Future<void> fijarHorario(
+        int materiaId,
+        List<BloqueHorario> clases,
+      ) async {
+        await (delete(bloquesHorario)
+              ..where((t) => t.materiaId.equals(materiaId)))
+            .go();
+        for (final b in clases) {
+          // Las clases del archivo no tienen id: se insertan.
+          await guardarBloque(b.copyWith(materiaId: materiaId));
+        }
+      }
+
+      Future<void> agregarNotas(int materiaId, List<NotaCargada> notas) async {
+        for (var i = 0; i < notas.length; i++) {
+          await into(evaluaciones).insert(EvaluacionesCompanion(
+            materiaId: Value(materiaId),
+            nombre: Value('Nota ${i + 1}'),
+            porcentaje: Value(notas[i].porcentaje),
+            nota: Value(notas[i].nota),
+          ));
+        }
+      }
+
+      for (final nombre in plan.semestresNuevos) {
+        await idDeSemestre(nombre);
+      }
+
+      for (final h in plan.historicas) {
+        final semestreId = await idDeSemestre(h.periodo);
+        await into(materias).insert(MateriasCompanion(
+          semestreId: Value(semestreId),
+          nombre: Value(h.nombre),
+          creditos: Value(h.creditos),
+          color: Value(await color(semestreId)),
+          estado: Value(
+              h.aprobada ? EstadoMateria.aprobada : EstadoMateria.reprobada),
+          notaFinal: Value(h.nota),
+          materiaPensumId: Value(h.pensum.id),
+        ));
+      }
+
+      for (final c in plan.cambios) {
+        final id = c.materia.id!;
+        await (update(materias)..where((t) => t.id.equals(id))).write(
+          MateriasCompanion(
+            nombre: c.nombre == null ? const Value.absent() : Value(c.nombre!),
+            creditos:
+                c.creditos == null ? const Value.absent() : Value(c.creditos!),
+            docente:
+                c.docente == null ? const Value.absent() : Value(c.docente!),
+            materiaPensumId: Value(c.pensum.id),
+          ),
+        );
+        await agregarNotas(id, c.notas);
+        final horario = c.horario;
+        if (horario != null) await fijarHorario(id, horario);
+      }
+
+      final actual = plan.semestreActual;
+      final fechas = plan.fechasActual;
+      if (fechas != null && actual != null) {
+        final semestreId = await idDeSemestre(actual);
+        await (update(semestres)..where((t) => t.id.equals(semestreId))).write(
+          SemestresCompanion(
+            fechaInicio: Value(fechas.inicio),
+            fechaFin: Value(fechas.fin),
+          ),
+        );
+      }
+      if (plan.nuevas.isNotEmpty && actual != null) {
+        final semestreId = await idDeSemestre(actual);
+        for (final n in plan.nuevas) {
+          final id = await into(materias).insert(MateriasCompanion(
+            semestreId: Value(semestreId),
+            nombre: Value(n.nombre),
+            docente: Value(n.docente),
+            creditos: Value(n.creditos),
+            color: Value(await color(semestreId)),
+            estado: const Value(EstadoMateria.enCurso),
+            materiaPensumId: Value(n.pensum.id),
+          ));
+          await agregarNotas(id, n.notas);
+          await fijarHorario(id, n.horario);
+        }
+      }
+    });
+  }
+
+  /// Guarda una materia ya cursada (`materiaCursada`) en el semestre
+  /// llamado [periodo]; si no existe, lo crea cerrado (inactivo y sin
+  /// fechas). El color rota según cuántas materias tiene el semestre.
+  /// Devuelve el id de la materia.
+  Future<int> agregarMateriaCursada(
+    String periodo,
+    Materia materia, {
+    required List<int> colores,
+  }) {
+    final nombre = periodo.trim();
+    return transaction(() async {
+      final fila = await (select(semestres)
+            ..where((t) => t.nombre.equals(nombre))
+            ..limit(1))
+          .getSingleOrNull();
+      final semestreId = fila?.id ??
+          await into(semestres).insert(SemestresCompanion(
+            nombre: Value(nombre),
+            activo: const Value(false),
+          ));
+      final cuantas = await (select(materias)
+            ..where((t) => t.semestreId.equals(semestreId)))
+          .get();
+      return into(materias).insert(MateriasCompanion(
+        semestreId: Value(semestreId),
+        nombre: Value(materia.nombre.trim()),
+        creditos: Value(materia.creditos),
+        color: Value(colores[cuantas.length % colores.length]),
+        estado: Value(materia.estado),
+        notaFinal: Value(materia.notaFinal),
+        materiaPensumId: Value(materia.materiaPensumId),
+      ));
+    });
   }
 
   // ---------------------------------------------------------- Evaluaciones
@@ -460,6 +864,13 @@ class BaseDatos extends _$BaseDatos {
         );
   }
 
+  /// Todos los bloques de todas las materias (para la carga del ITM).
+  Stream<List<BloqueHorario>> observarTodosLosBloques() {
+    return select(bloquesHorario)
+        .watch()
+        .map((filas) => filas.map(_aBloque).toList());
+  }
+
   /// Los bloques de una materia (para su detalle y su formulario).
   Stream<List<BloqueHorario>> observarBloquesDeMateria(int materiaId) {
     final consulta = select(bloquesHorario)
@@ -525,6 +936,37 @@ class BaseDatos extends _$BaseDatos {
       }
       for (final b in [...cambios.actualizar, ...cambios.insertar]) {
         await guardarBloque(b);
+      }
+      return id;
+    });
+  }
+
+  // ------------------------------------------------------------- Matrícula
+
+  /// Flujo "Nuevo semestre" (punto 5), todo o nada: crea el semestre (si
+  /// queda activo, desactiva los demás) y sus materias en curso, vinculadas
+  /// al pensum, con docente, clases y colores que rotan por [colores].
+  /// Devuelve el id del semestre.
+  Future<int> matricular(
+    Semestre semestre,
+    List<MateriaMatricula> materias, {
+    required List<int> colores,
+  }) {
+    return transaction(() async {
+      final id = await guardarSemestre(semestre);
+      for (var i = 0; i < materias.length; i++) {
+        final m = materias[i];
+        await guardarMateriaConHorario(
+          Materia(
+            semestreId: id,
+            nombre: m.nombre,
+            docente: m.docente,
+            creditos: m.creditos,
+            color: colores[i % colores.length],
+            materiaPensumId: m.pensum?.id,
+          ),
+          m.clases,
+        );
       }
       return id;
     });

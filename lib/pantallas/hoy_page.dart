@@ -10,18 +10,19 @@ import '../dominio/perfil.dart';
 import '../estado/agenda_provider.dart';
 import '../estado/horario_provider.dart';
 import '../estado/navegacion_provider.dart';
+import '../estado/pensum_provider.dart';
 import '../estado/providers.dart';
 import 'agenda_page.dart';
 import 'configuracion_page.dart';
 import 'horario_page.dart';
 import 'materia_detalle_page.dart';
+import 'pensum_page.dart';
 import 'proyectar_notas_page.dart';
 import 'resultado_materia.dart';
 import 'widgets_materia.dart';
 
-/// Pantalla Hoy. Saludo, promedio acumulado, alertas, clases de hoy y
-/// pendientes de los próximos 7 días son reales; el avance de carrera
-/// sigue con datos fijos hasta la Fase 5.
+/// Pantalla Hoy. Saludo, promedio acumulado, avance de carrera y nivel
+/// (Fase 5), alertas, clases de hoy y pendientes de los próximos 7 días.
 class HoyPage extends ConsumerWidget {
   const HoyPage({super.key});
 
@@ -89,7 +90,7 @@ class HoyPage extends ConsumerWidget {
         const SizedBox(height: 16),
         const _TarjetaPromedio(),
         const SizedBox(height: 12),
-        const _TarjetaAvance(aprobados: 32, total: 92, nivel: 3),
+        const _TarjetaAvance(),
         const SizedBox(height: 12),
         if (activo?.id case final idActivo?) _Alertas(semestreId: idActivo),
         const SizedBox(height: 20),
@@ -105,38 +106,48 @@ class HoyPage extends ConsumerWidget {
   }
 }
 
-class _TarjetaAvance extends StatelessWidget {
-  const _TarjetaAvance({
-    required this.aprobados,
-    required this.total,
-    required this.nivel,
-  });
-
-  final int aprobados;
-  final int total;
-  final int nivel;
+/// Nivel académico y avance del ciclo que se está cursando (Fase 5).
+/// Tocarla abre la pantalla Pensum.
+class _TarjetaAvance extends ConsumerWidget {
+  const _TarjetaAvance();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
+    final resumen = ref.watch(avanceProvider);
+    final actual = resumen?.actual;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Avance de carrera', style: tema.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text('Nivel $nivel', style: tema.textTheme.headlineMedium),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: aprobados / total,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            const SizedBox(height: 8),
-            Text('$aprobados de $total créditos aprobados'),
-          ],
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const PensumPage()),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Avance de carrera',
+                        style: tema.textTheme.titleSmall),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+              if (resumen == null)
+                const Text('Sin pensum cargado')
+              else ...[
+                Text('Nivel ${resumen.nivel}',
+                    style: tema.textTheme.headlineMedium),
+                if (actual != null) ...[
+                  Text(actual.ciclo.nombre, style: tema.textTheme.bodySmall),
+                  BarraCiclo(avance: actual, compacta: true),
+                ],
+              ],
+            ],
+          ),
         ),
       ),
     );

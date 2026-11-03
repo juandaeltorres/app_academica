@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../datos/base_datos.dart';
 import '../dominio/bloque_horario.dart';
 import '../dominio/evaluacion.dart';
 import '../dominio/materia.dart';
+import '../dominio/pensum.dart';
 import '../dominio/perfil.dart';
 import '../dominio/recordatorio.dart';
 import '../dominio/semestre.dart';
@@ -56,6 +58,11 @@ final bloquesMateriaProvider =
   return ref.watch(baseDatosProvider).observarBloquesDeMateria(materiaId);
 });
 
+/// Bloques de horario de todas las materias (para la carga del ITM).
+final todosLosBloquesProvider = StreamProvider<List<BloqueHorario>>((ref) {
+  return ref.watch(baseDatosProvider).observarTodosLosBloques();
+});
+
 /// Materias de todos los semestres (para el promedio acumulado).
 final todasLasMateriasProvider = StreamProvider<List<Materia>>((ref) {
   return ref.watch(baseDatosProvider).observarTodasLasMaterias();
@@ -88,4 +95,28 @@ final recordatoriosEvaluacionProvider =
 /// Evaluaciones de todas las materias (para la Agenda y Hoy).
 final todasLasEvaluacionesProvider = StreamProvider<List<Evaluacion>>((ref) {
   return ref.watch(baseDatosProvider).observarTodasLasEvaluaciones();
+});
+
+/// El pensum que viene con la app (D-010).
+const rutaPensumIncluido = 'assets/pensums/pensum-itm-ingenieria-sistemas.json';
+
+/// Importa el pensum incluido la primera vez que se abre la app (si la base
+/// no tiene ninguno). Si el archivo no es válido, queda en error con un
+/// [PensumInvalido] que Configuración muestra.
+final importarPensumInicialProvider = FutureProvider<void>((ref) async {
+  final db = ref.watch(baseDatosProvider);
+  if (await db.hayPensum()) return;
+  final texto = await rootBundle.loadString(rutaPensumIncluido);
+  await db.importarPensum(leerPensumJson(texto));
+});
+
+/// El pensum activo; null si no hay ninguno.
+final pensumActivoProvider = StreamProvider<Pensum?>((ref) {
+  return ref.watch(baseDatosProvider).observarPensumActivo();
+});
+
+/// Materias de un pensum en el orden del archivo (el argumento es su id).
+final materiasPensumProvider =
+    StreamProvider.family<List<MateriaPensum>, int>((ref, pensumId) {
+  return ref.watch(baseDatosProvider).observarMateriasPensum(pensumId);
 });

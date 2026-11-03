@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../dominio/bloque_horario.dart';
+import '../dominio/historial.dart';
 import '../dominio/horario.dart';
 import '../dominio/materia.dart';
+import '../dominio/pensum.dart';
 import '../estado/providers.dart';
 import 'clase_campos.dart';
+import 'selector_materia_pensum.dart';
 import 'widgets_materia.dart';
 
 /// Crear una materia en un semestre con su horario, o editar ambos.
@@ -33,6 +36,9 @@ class _MateriaFormPageState extends ConsumerState<MateriaFormPage> {
   late int _color;
   bool _guardando = false;
 
+  /// Materia del pensum vinculada; null = fuera del pensum (Fase 5).
+  int? _materiaPensumId;
+
   /// Clases del formulario, aún sin guardar. Al editar, empiezan con las
   /// guardadas (con su id); las nuevas no tienen id.
   List<BloqueHorario> _clases = const [];
@@ -49,6 +55,7 @@ class _MateriaFormPageState extends ConsumerState<MateriaFormPage> {
     _docente = TextEditingController(text: e?.docente ?? '');
     _creditos = TextEditingController(text: e?.creditos.toString() ?? '');
     _color = e?.color ?? widget.colorInicial;
+    _materiaPensumId = e?.materiaPensumId;
     _clasesCargadas = e == null;
     if (e != null) _cargarClases(e.id!);
   }
@@ -94,7 +101,42 @@ class _MateriaFormPageState extends ConsumerState<MateriaFormPage> {
       docente: docente,
       creditos: creditos,
       color: _color,
+      materiaPensumId: _materiaPensumId,
     );
+  }
+
+  /// Vincula con [m] (null = fuera del pensum). Llena nombre y créditos si
+  /// están vacíos; si no, quedan como están (ver "Usar nombre y créditos").
+  void _vincular(MateriaPensum? m) {
+    setState(() {
+      _materiaPensumId = m?.id;
+      if (m == null) return;
+      if (_nombre.text.trim().isEmpty) _nombre.text = m.nombre;
+      if (_creditos.text.trim().isEmpty) {
+        _creditos.text = m.creditos.toString();
+      }
+    });
+  }
+
+  void _usarDatosDelPensum(MateriaPensum m) {
+    setState(() {
+      _nombre.text = m.nombre;
+      _creditos.text = m.creditos.toString();
+    });
+  }
+
+  Future<void> _elegirDelPensum(
+    List<MateriaPensum> materias,
+    Set<int> aprobadas,
+  ) async {
+    final eleccion = await elegirMateriaPensum(
+      context,
+      materias: materias,
+      aprobadas: aprobadas,
+      actual: _materiaPensumId,
+    );
+    if (eleccion == null || !mounted) return;
+    _vincular(eleccion.materia);
   }
 
   Future<void> _agregarClases() async {
@@ -123,9 +165,12 @@ class _MateriaFormPageState extends ConsumerState<MateriaFormPage> {
     if (!mounted) return;
     setState(() => _guardando = true);
     try {
-      await ref
-          .read(baseDatosProvider)
-          .guardarMateriaConHorario(materia, _clases);
+      final db = ref.read(baseDatosProvider);
+      // Materia, horario y vínculo con el pensum, todo o nada.
+      await db.transaction(() async {
+        final id = await db.guardarMateriaConHorario(materia, _clases);
+        await db.vincularMateria(id, _materiaPensumId);
+      });
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (e) {
@@ -183,6 +228,19 @@ class _MateriaFormPageState extends ConsumerState<MateriaFormPage> {
 
     void alCambiar(String _) => setState(() {});
 
+    // Vínculo con el pensum (Fase 5).
+    final materiasPensum = materiasDelPensum(ref);
+    final aprobadas = pensumAprobadas(ref);
+    final vinculada = materiasPensum
+        .where((m) => m.id == _materiaPensumId)
+        .firstOrNull;
+    final sugerida = _materiaPensumId == null && _nombre.text.trim().isNotEmpty
+        ? sugerirMateriaPensum(_nombre.text, materiasPensum)
+        : null;
+    final distintaDelPensum = vinculada != null &&
+        (_nombre.text.trim() != vinculada.nombre ||
+            _creditos.text.trim() != vinculada.creditos.toString());
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -214,6 +272,35 @@ class _MateriaFormPageState extends ConsumerState<MateriaFormPage> {
               ),
             ),
             const SizedBox(height: 12),
+            if (materiasPensum.isNotEmpty) ...[
+              CampoMateriaPensum(
+                elegida: vinculada,
+                onTap: () => _elegirDelPensum(materiasPensum, aprobadas),
+                ayuda: vinculada != null && aprobadas.contains(vinculada.id)
+                    ? 'Esta materia ya está aprobada en otro semestre.'
+                    : null,
+              ),
+              if (sugerida != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _vincular(sugerida),
+                    icon: const Icon(Icons.link),
+                    label: Text('¿Es ${sugerida.nombre}? Vincular'),
+                  ),
+                ),
+              if (distintaDelPensum)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _usarDatosDelPensum(vinculada),
+                    icon: const Icon(Icons.sync),
+                    label: Text('Usar nombre y créditos del pensum '
+                        '(${vinculada.creditos} cr.)'),
+                  ),
+                ),
+              const SizedBox(height: 12),
+            ],
             TextField(
               controller: _docente,
               onChanged: alCambiar,

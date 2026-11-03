@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../dominio/configuracion_escala.dart';
+import '../dominio/pensum.dart';
 import '../dominio/perfil.dart';
 import '../dominio/recordatorio.dart';
 import '../dominio/redondeo.dart';
 import '../estado/avisos_provider.dart';
 import '../estado/providers.dart';
+import 'pensum_page.dart';
 import 'recordatorio_dialogo.dart';
 
 /// Perfil, escala de notas y recordatorios. Se abre desde el ícono de
@@ -250,6 +252,9 @@ class _ConfiguracionPageState extends ConsumerState<ConfiguracionPage> {
             ),
             const SizedBox(height: 8),
             if (escalaLista != null) _VistaPrevia(escalaLista),
+            const SizedBox(height: 24),
+            const _Titulo('Pensum'),
+            const _EstadoPensum(),
             const SizedBox(height: 24),
             const _Titulo('Recordatorios'),
             const _EstadoPermisos(),
@@ -537,6 +542,78 @@ class _RecordatoriosGlobales extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Qué pensum está cargado (Fase 5). Si la importación falló, muestra por qué.
+class _EstadoPensum extends ConsumerWidget {
+  const _EstadoPensum();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    const rojo = Color(0xFF8C1D18);
+    final importacion = ref.watch(importarPensumInicialProvider);
+    if (importacion case AsyncError(:final error)) {
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.error_outline, color: rojo),
+          title: const Text('No se pudo cargar el pensum'),
+          subtitle: Text(
+            error is PensumInvalido ? error.errores.join('\n') : '$error',
+          ),
+        ),
+      );
+    }
+
+    final pensum = switch (ref.watch(pensumActivoProvider)) {
+      AsyncData(:final value) => value,
+      _ => null,
+    };
+    if (pensum == null) {
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.account_tree_outlined),
+          title: Text(importacion is AsyncData
+              ? 'Sin pensum cargado'
+              : 'Cargando pensum…'),
+        ),
+      );
+    }
+
+    final materias = switch (ref.watch(materiasPensumProvider(pensum.id!))) {
+      AsyncData(:final value) => value,
+      _ => const <MateriaPensum>[],
+    };
+    final total = materias.fold(0, (suma, m) => suma + m.creditos);
+    final porCiclo = creditosPorCiclo(pensum.ciclos, materias);
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.account_tree_outlined),
+            title: Text('${pensum.programa} · pensum ${pensum.version}'),
+            subtitle: Text([
+              pensum.institucion,
+              '${materias.length} materias · $total créditos',
+              for (final c in pensum.ciclos)
+                '${c.nombre}: ${porCiclo[c.id] ?? 0} de ${c.creditosTotales} '
+                    'créditos',
+            ].join('\n')),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 8, bottom: 4),
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PensumPage()),
+              ),
+              icon: const Icon(Icons.account_tree_outlined),
+              label: const Text('Ver pensum'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

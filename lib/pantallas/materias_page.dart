@@ -8,6 +8,8 @@ import '../dominio/semestre.dart';
 import '../estado/providers.dart';
 import 'materia_detalle_page.dart';
 import 'materia_form_page.dart';
+import 'nuevo_semestre_page.dart';
+import 'pensum_page.dart';
 import 'semestre_form_page.dart';
 import 'widgets_materia.dart';
 
@@ -24,9 +26,15 @@ class MateriasPage extends ConsumerStatefulWidget {
 class _MateriasPageState extends ConsumerState<MateriasPage> {
   int? _seleccionado;
 
+  /// Sin [existente], abre el flujo "Nuevo semestre" (Fase 5); con él, el
+  /// formulario para editar el semestre.
   Future<void> _abrirSemestre([Semestre? existente]) async {
     final id = await Navigator.of(context).push<int>(
-      MaterialPageRoute(builder: (_) => SemestreFormPage(existente: existente)),
+      MaterialPageRoute(
+        builder: (_) => existente == null
+            ? const NuevoSemestrePage()
+            : SemestreFormPage(existente: existente),
+      ),
     );
     if (id != null && mounted) setState(() => _seleccionado = id);
   }
@@ -162,8 +170,20 @@ class _MateriasPageState extends ConsumerState<MateriasPage> {
               ),
             ],
           ),
-          if (rango.isNotEmpty)
-            Text(rango, style: tema.textTheme.bodyMedium),
+          Row(
+            children: [
+              Expanded(
+                child: Text(rango, style: tema.textTheme.bodyMedium),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const PensumPage()),
+                ),
+                icon: const Icon(Icons.account_tree_outlined),
+                label: const Text('Ver pensum'),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           if (materias == null)
             const Padding(

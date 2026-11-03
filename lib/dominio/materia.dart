@@ -35,6 +35,7 @@ class Materia {
     this.estado = EstadoMateria.enCurso,
     this.fechaCancelacion,
     this.notaFinal,
+    this.materiaPensumId,
   });
 
   /// null mientras no se ha guardado.
@@ -54,6 +55,10 @@ class Materia {
   /// En centésimas; solo si está aprobada o reprobada.
   final int? notaFinal;
 
+  /// Materia del pensum que se cursa; null = fuera del pensum (esquema 6).
+  /// Se conserva al editar, cancelar, cerrar y reabrir.
+  final int? materiaPensumId;
+
   /// Copia cambiando los datos editables. El estado cambia solo con
   /// [cancelar], [cerrar] y [reabrir].
   Materia copyWith({
@@ -72,6 +77,7 @@ class Materia {
       estado: estado,
       fechaCancelacion: fechaCancelacion,
       notaFinal: notaFinal,
+      materiaPensumId: materiaPensumId,
     );
   }
 
@@ -130,6 +136,7 @@ class Materia {
       estado: nuevo,
       fechaCancelacion: fechaCancelacion,
       notaFinal: notaFinal,
+      materiaPensumId: materiaPensumId,
     );
   }
 
@@ -144,11 +151,12 @@ class Materia {
       other.color == color &&
       other.estado == estado &&
       other.fechaCancelacion == fechaCancelacion &&
-      other.notaFinal == notaFinal;
+      other.notaFinal == notaFinal &&
+      other.materiaPensumId == materiaPensumId;
 
   @override
   int get hashCode => Object.hash(id, semestreId, nombre, docente, creditos,
-      color, estado, fechaCancelacion, notaFinal);
+      color, estado, fechaCancelacion, notaFinal, materiaPensumId);
 }
 
 typedef ResumenCreditos = ({

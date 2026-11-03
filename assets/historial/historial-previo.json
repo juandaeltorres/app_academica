@@ -1,0 +1,263 @@
+{
+  "formatoVersion": 1,
+  "fuente": "Hoja de vida académica, calificaciones y horario del ITM (consultados el 2026-11-02)",
+  "pensum": {
+    "codigos": {
+      "matematicas-basicas": "XRMB03",
+      "geometria-vectorial": "XRGV03",
+      "habilidades-comunicativas": "XRHC02",
+      "intro-informatica": "XRII03",
+      "intro-formacion-profesional": "580202001",
+      "calculo-diferencial": "XRCD03",
+      "algebra-lineal": "XRAL03",
+      "matematicas-informatica": "580304002",
+      "logica-programacion": "000506001",
+      "electiva-1": "580202003",
+      "calculo-integral": "XRCI03",
+      "fisica-mecanica": "XRFML05",
+      "estructura-datos": "580506004",
+      "fundamentos-bd": "580202005",
+      "fundamentacion-ambiental": "XRFA02"
+    },
+    "nombres": {
+      "estructura-datos": "Estructura de Datos y Laboratorio"
+    }
+  },
+  "periodos": [
+    {
+      "nombre": "2025-2",
+      "materias": [
+        {
+          "clave": "geometria-vectorial",
+          "nombre": "GEOMETRÍA VECTORIAL Y ANALÍTICA",
+          "nota": 3.5
+        },
+        {
+          "clave": "habilidades-comunicativas",
+          "nombre": "HABILIDADES COMUNICATIVAS",
+          "nota": 4.6
+        },
+        {
+          "clave": "intro-formacion-profesional",
+          "nombre": "INTRODUCCIÓN A LA FORMACIÓN PROFESIONAL",
+          "nota": 4.8
+        },
+        {
+          "clave": "intro-informatica",
+          "nombre": "INTRODUCCIÓN A LA INFORMÁTICA",
+          "nota": 4.8
+        },
+        {
+          "clave": "matematicas-basicas",
+          "nombre": "MATEMÁTICAS BÁSICAS",
+          "nota": 3.6
+        }
+      ]
+    },
+    {
+      "nombre": "2026-1",
+      "materias": [
+        {
+          "clave": "algebra-lineal",
+          "nombre": "ÁLGEBRA LINEAL",
+          "nota": 4.1
+        },
+        {
+          "clave": "calculo-diferencial",
+          "nombre": "CÁLCULO DIFERENCIAL",
+          "nota": 3.2
+        },
+        {
+          "clave": "electiva-1",
+          "nombre": "ELECTIVA I",
+          "nota": 4.0
+        },
+        {
+          "clave": "logica-programacion",
+          "nombre": "LÓGICA DE PROGRAMACIÓN Y LABORATORIO",
+          "nota": 5.0
+        },
+        {
+          "clave": "matematicas-informatica",
+          "nombre": "MATEMÁTICAS PARA LA INFORMÁTICA",
+          "nota": 3.5
+        }
+      ]
+    }
+  ],
+  "semestreActual": {
+    "nombre": "2026-2",
+    "nombresAnteriores": [
+      "2026 - 2"
+    ],
+    "fechaInicio": "2026-08-03",
+    "fechaFin": "2026-11-29",
+    "materias": [
+      {
+        "clave": "calculo-integral",
+        "nombre": "CÁLCULO INTEGRAL",
+        "creditos": 3,
+        "docente": "Gerardo Arlen Zapata García",
+        "horario": [
+          {
+            "dia": "viernes",
+            "inicio": "18:00",
+            "fin": "22:00",
+            "salon": "Aula 3 · UEMB I.E. Villa del Socorro"
+          }
+        ],
+        "evaluaciones": [
+          {
+            "porcentaje": 20,
+            "nota": 0.0
+          },
+          {
+            "porcentaje": 20,
+            "nota": 3.3
+          },
+          {
+            "porcentaje": 20,
+            "nota": 4.5
+          }
+        ]
+      },
+      {
+        "clave": "estructura-datos",
+        "nombre": "ESTRUCTURA DE DATOS Y LABORATORIO",
+        "creditos": 5,
+        "renombrar": true,
+        "docente": "Dennis Alex Garro Agudelo",
+        "horario": [
+          {
+            "dia": "martes",
+            "inicio": "20:00",
+            "fin": "22:00",
+            "salon": "K-401 · Fraternidad"
+          },
+          {
+            "dia": "miercoles",
+            "inicio": "20:00",
+            "fin": "22:00",
+            "salon": "K-406 · Fraternidad"
+          },
+          {
+            "dia": "jueves",
+            "inicio": "20:00",
+            "fin": "22:00",
+            "salon": "N-314 · Fraternidad"
+          }
+        ],
+        "evaluaciones": [
+          {
+            "porcentaje": 20,
+            "nota": 5.0
+          },
+          {
+            "porcentaje": 20,
+            "nota": 3.0
+          },
+          {
+            "porcentaje": 20,
+            "nota": 4.0
+          }
+        ]
+      },
+      {
+        "clave": "fisica-mecanica",
+        "nombre": "FÍSICA MECÁNICA Y LABORATORIO",
+        "creditos": 5,
+        "docente": "Mateo Londoño Osorio",
+        "horario": [
+          {
+            "dia": "lunes",
+            "inicio": "18:00",
+            "fin": "20:00",
+            "salon": "M-107 · Fraternidad"
+          },
+          {
+            "dia": "martes",
+            "inicio": "18:00",
+            "fin": "20:00",
+            "salon": "M-205 · Fraternidad"
+          },
+          {
+            "dia": "jueves",
+            "inicio": "18:00",
+            "fin": "20:00",
+            "salon": "M-205 · Fraternidad"
+          }
+        ],
+        "evaluaciones": [
+          {
+            "porcentaje": 15,
+            "nota": 4.8
+          },
+          {
+            "porcentaje": 15,
+            "nota": 3.6
+          },
+          {
+            "porcentaje": 15,
+            "nota": 4.0
+          }
+        ]
+      },
+      {
+        "clave": "fundamentacion-ambiental",
+        "nombre": "FUNDAMENTACIÓN AMBIENTAL",
+        "creditos": 2,
+        "docente": "Margarita María Cardona Gallo",
+        "horario": [
+          {
+            "dia": "domingo",
+            "inicio": "8:00",
+            "fin": "10:00",
+            "salon": "Virtual · AMV aula 4"
+          }
+        ],
+        "evaluaciones": [
+          {
+            "porcentaje": 20,
+            "nota": 3.8
+          },
+          {
+            "porcentaje": 20,
+            "nota": 0.0
+          },
+          {
+            "porcentaje": 20,
+            "nota": 4.5
+          }
+        ]
+      },
+      {
+        "clave": "fundamentos-bd",
+        "nombre": "FUNDAMENTOS Y DISEÑO DE BASES DE DATOS",
+        "creditos": 2,
+        "docente": "Hadiel Oswaldo Giraldo Saldarriaga",
+        "horario": [
+          {
+            "dia": "sabado",
+            "inicio": "8:00",
+            "fin": "10:00",
+            "salon": "Virtual · Teams 10"
+          }
+        ],
+        "evaluaciones": [
+          {
+            "porcentaje": 20,
+            "nota": 5.0
+          },
+          {
+            "porcentaje": 20,
+            "nota": 5.0
+          },
+          {
+            "porcentaje": 20,
+            "nota": 5.0
+          }
+        ]
+      }
+    ]
+  }
+}

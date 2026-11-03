@@ -7,6 +7,7 @@ import '../dominio/avisos.dart';
 import '../estado/agenda_provider.dart';
 import '../estado/avisos_provider.dart';
 import '../estado/navegacion_provider.dart';
+import '../estado/providers.dart';
 import 'agenda_page.dart';
 import 'horario_page.dart';
 import 'hoy_page.dart';
@@ -32,6 +33,8 @@ class _InicioState extends ConsumerState<Inicio> {
   @override
   void initState() {
     super.initState();
+    // La primera vez, carga el pensum incluido en la app (Fase 5).
+    ref.read(importarPensumInicialProvider);
     final notificaciones = ref.read(notificacionesProvider);
     _toques = notificaciones.toques.listen((_) => _abrirAgenda());
     if (notificaciones.abiertaDesdeAviso) {
