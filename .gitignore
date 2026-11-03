@@ -60,6 +60,6 @@ app.*.map.json
 /marca_punto*.bat
 /hoy_punto*.bat
 /respaldos/
-/mensaje_commit.txt
-/mensaje_commit.txt
+/carga_punto*.bat
+/carga_release.bat
 /mensaje_commit.txt

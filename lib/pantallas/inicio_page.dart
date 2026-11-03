@@ -7,7 +7,6 @@ import '../dominio/avisos.dart';
 import '../estado/agenda_provider.dart';
 import '../estado/avisos_provider.dart';
 import '../estado/navegacion_provider.dart';
-import '../estado/providers.dart';
 import 'agenda_page.dart';
 import 'horario_page.dart';
 import 'hoy_page.dart';
@@ -33,8 +32,8 @@ class _InicioState extends ConsumerState<Inicio> {
   @override
   void initState() {
     super.initState();
-    // La primera vez, carga el pensum incluido en la app (Fase 5).
-    ref.read(importarPensumInicialProvider);
+    // El pensum incluido y la primera resincronización de avisos ya los
+    // hizo la pantalla de carga (arranqueProvider).
     final notificaciones = ref.read(notificacionesProvider);
     _toques = notificaciones.toques.listen((_) => _abrirAgenda());
     if (notificaciones.abiertaDesdeAviso) {
@@ -42,14 +41,18 @@ class _InicioState extends ConsumerState<Inicio> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _abrirAgenda());
     }
     // Cada vez que cambia el plan (una tarea, una nota, una materia o un
-    // recordatorio), se reprograma. fireImmediately: también al abrir.
+    // recordatorio), se reprograma. Al abrir no hace falta: lo hizo la
+    // carga; solo queda pedir el permiso si hay avisos.
     ref.listenManual<List<Aviso>?>(
       planAvisosProvider,
       (_, plan) {
         if (plan != null) _sincronizar(plan);
       },
-      fireImmediately: true,
     );
+    final plan = ref.read(planAvisosProvider);
+    if (plan != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _pedirPermiso(plan));
+    }
   }
 
   @override
@@ -59,10 +62,14 @@ class _InicioState extends ConsumerState<Inicio> {
   }
 
   Future<void> _sincronizar(List<Aviso> plan) async {
-    final notificaciones = ref.read(notificacionesProvider);
-    await notificaciones.reprogramar(plan);
-    if (plan.isEmpty || _permisoPedido) return;
+    await ref.read(notificacionesProvider).reprogramar(plan);
+    await _pedirPermiso(plan);
+  }
+
+  Future<void> _pedirPermiso(List<Aviso> plan) async {
+    if (!mounted || plan.isEmpty || _permisoPedido) return;
     _permisoPedido = true;
+    final notificaciones = ref.read(notificacionesProvider);
     if (!await notificaciones.permitidas()) {
       await notificaciones.pedirPermiso();
     }

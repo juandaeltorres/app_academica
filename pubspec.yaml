@@ -58,6 +58,7 @@ dev_dependencies:
   drift_dev: ^2.35.2
   build_runner: ^2.17.1
   flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # Ícono de la app "La U" (05-marca.md). Las imágenes de assets/icono/ solo
 # las usa esta herramienta; no van declaradas en flutter/assets.
@@ -69,6 +70,24 @@ flutter_launcher_icons:
   adaptive_icon_background: "#1A5FB4"
   adaptive_icon_foreground: "assets/icono/adaptativo_frente.png"
   adaptive_icon_monochrome: "assets/icono/adaptativo_monocromo.png"
+
+# Pantalla de carga nativa (05-marca.md). El mismo glifo que pinta
+# CargaPage en Flutter (lienzo de 288 dp: 1152 px tomados como 4x; en
+# Android 12+ cabe en el círculo de 192 dp). Fuente: assets/icono/glifo_carga.svg.
+# Regenerar con: dart run flutter_native_splash:create
+flutter_native_splash:
+  android: true
+  ios: false
+  web: false
+  color: "#1A5FB4"
+  color_dark: "#1A5FB4"
+  image: assets/carga/glifo_carga.png
+  image_dark: assets/carga/glifo_carga.png
+  android_12:
+    image: assets/carga/glifo_carga.png
+    image_dark: assets/carga/glifo_carga.png
+    color: "#1A5FB4"
+    color_dark: "#1A5FB4"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -85,6 +104,8 @@ flutter:
   assets:
     - assets/pensums/
     - assets/historial/
+    # Glifo de la pantalla de carga (el mismo de la pantalla nativa).
+    - assets/carga/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

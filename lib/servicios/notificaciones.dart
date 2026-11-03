@@ -49,8 +49,20 @@ class Notificaciones {
       _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
 
-  /// Se llama una vez en `main`, antes de `runApp`.
-  Future<void> inicializar() async {
+  Future<void>? _inicio;
+
+  /// Se llama al abrir la app, desde la pantalla de carga (`arranqueProvider`).
+  /// Varias llamadas comparten la misma inicialización (por ejemplo, si la
+  /// carga se cansó de esperar y la sigue en segundo plano, o al tocar
+  /// "Reintentar"); si falla, la siguiente llamada lo intenta de nuevo.
+  Future<void> inicializar() {
+    return _inicio ??= _inicializar().catchError((Object e) {
+      _inicio = null;
+      throw e;
+    });
+  }
+
+  Future<void> _inicializar() async {
     // Las zonas horarias: los avisos se programan con TZDateTime, que
     // sabe en qué zona está la hora (y sus cambios de horario).
     tz.initializeTimeZones();
